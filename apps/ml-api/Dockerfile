@@ -17,6 +17,7 @@ COPY requirements.txt .
 RUN pip install --upgrade pip && pip install -r requirements.txt
 
 COPY app ./app
+COPY artifacts/baseline ./artifacts/baseline
 
 RUN addgroup --system appgroup \
     && adduser --system --ingroup appgroup appuser \

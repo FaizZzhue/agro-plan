@@ -38,13 +38,14 @@ class AnomalyDetectRequest(BaseModel):
 
 class AnomalyItem(BaseModel):
     recordId: str
+    isAnomaly: bool = True
     anomalyScore: float
     severity: Literal["LOW", "MEDIUM", "HIGH"]
     reasonSummary: str
 
 
 class AnomalyDetectData(BaseModel):
-    isStub: bool = True
+    isStub: bool = False
     totalEvaluated: int
     totalAnomalies: int
     anomalies: list[AnomalyItem]
@@ -86,7 +87,7 @@ class TrainedModelSummary(BaseModel):
 
 
 class ModelTrainData(BaseModel):
-    isStub: bool = True
+    isStub: bool = False
     split: SplitSummary
     featureColumns: list[str]
     recommendedAlgorithm: Literal["RANDOM_FOREST", "XGBOOST"]
@@ -128,7 +129,7 @@ class ShapContributionItem(BaseModel):
 
 
 class PredictExplainData(BaseModel):
-    isStub: bool = True
+    isStub: bool = False
     modelVersionTag: str
     predictedTbsTon: float
     lowerBoundTon: float | None

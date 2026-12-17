@@ -90,6 +90,7 @@ def test_train_and_predict_explain_pipeline() -> None:
     train_data = train_resp.json()["data"]
     assert train_data["isStub"] is False
     assert len(train_data["models"]) == 2
+    assert train_data["split"]["trainEndPeriod"] < train_data["split"]["testStartPeriod"]
 
     best_model = next(
         m for m in train_data["models"] if m["algorithm"] == train_data["recommendedAlgorithm"]
@@ -121,4 +122,6 @@ def test_train_and_predict_explain_pipeline() -> None:
     assert pred_data["isStub"] is False
     assert pred_data["predictedTbsTon"] > 20.0
     assert len(pred_data["shapContributions"]) >= 3
-    assert "Prediksi produksi Blok AFD1-B01" in pred_data["narrativeSummary"]
+    feature_names = {item["featureName"] for item in pred_data["shapContributions"]}
+    assert "monthSin" not in feature_names and "monthCos" not in feature_names
+    assert "dibandingkan rata-rata dasar produksi blok" in pred_data["narrativeSummary"]

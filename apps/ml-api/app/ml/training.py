@@ -1,10 +1,11 @@
-"""Chronological time-based training comparing Random Forest vs XGBoost."""
+"""Chronological period-level training comparing Random Forest vs XGBoost."""
 
 from __future__ import annotations
 
 from datetime import datetime, timezone
 from typing import Any
 import numpy as np
+import pandas as pd
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_error
 from xgboost import XGBRegressor
@@ -26,20 +27,40 @@ def _compute_metrics(y_true: np.ndarray, y_pred: np.ndarray) -> dict[str, float]
     }
 
 
+def _split_by_full_period(
+    df: pd.DataFrame,
+    train_ratio: float,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Split strictly on complete (year, month) boundaries so no month straddles train/test."""
+    work = df.copy()
+    work["_periodKey"] = work["year"].astype(int) * 100 + work["month"].astype(int)
+    unique_periods = sorted(work["_periodKey"].unique().tolist())
+
+    if len(unique_periods) < 2:
+        split_idx = max(12, min(len(work) - 4, int(len(work) * train_ratio)))
+        return (
+            work.iloc[:split_idx].drop(columns=["_periodKey"]).reset_index(drop=True),
+            work.iloc[split_idx:].drop(columns=["_periodKey"]).reset_index(drop=True),
+        )
+
+    period_cut = max(1, min(len(unique_periods) - 1, int(round(len(unique_periods) * train_ratio))))
+    train_periods = set(unique_periods[:period_cut])
+
+    train_df = work[work["_periodKey"].isin(train_periods)].drop(columns=["_periodKey"]).reset_index(drop=True)
+    test_df = work[~work["_periodKey"].isin(train_periods)].drop(columns=["_periodKey"]).reset_index(drop=True)
+    return train_df, test_df
+
+
 def train_and_compare_models(
     records: list[dict[str, Any]],
     train_ratio: float = 0.8,
     artifact_prefix: str = "models",
     save_as_baseline: bool = False,
 ) -> dict[str, Any]:
-    """Train RandomForestRegressor and XGBRegressor on a strict chronological split."""
+    """Train RandomForestRegressor and XGBRegressor on a full-month chronological split."""
     raw_df = records_to_dataframe(records)
-    # Filter extreme uncleaned rows (>5 ton/ha) only if raw CSV had unreviewed spikes
     df, feature_cols, medians = build_temporal_features(raw_df)
-
-    split_idx = max(12, min(len(df) - 4, int(len(df) * train_ratio)))
-    train_df = df.iloc[:split_idx].reset_index(drop=True)
-    test_df = df.iloc[split_idx:].reset_index(drop=True)
+    train_df, test_df = _split_by_full_period(df, train_ratio)
 
     x_train = train_df[feature_cols]
     y_train = train_df["tbsTon"].to_numpy(dtype=float)
@@ -56,7 +77,6 @@ def train_and_compare_models(
     rf_model.fit(x_train, y_train)
     rf_preds = rf_model.predict(x_test)
     rf_metrics = _compute_metrics(y_test, rf_preds)
-    rf_residual_std = float(np.std(y_test - rf_preds))
 
     xgb_model = XGBRegressor(
         n_estimators=220,
@@ -70,7 +90,6 @@ def train_and_compare_models(
     xgb_model.fit(x_train, y_train)
     xgb_preds = xgb_model.predict(x_test)
     xgb_metrics = _compute_metrics(y_test, xgb_preds)
-    xgb_residual_std = float(np.std(y_test - xgb_preds))
 
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
     prefix = artifact_prefix.strip("/") or "models"
@@ -84,7 +103,8 @@ def train_and_compare_models(
             "versionTag": rf_tag,
             "featureColumns": feature_cols,
             "medians": medians,
-            "residualStd": round(rf_residual_std, 4),
+            # Store test RMSE explicitly for consistent ±1.28 * RMSE (80% interval)
+            "testRmse": rf_metrics["rmse"],
             "metrics": rf_metrics,
         },
         rf_path,
@@ -99,7 +119,7 @@ def train_and_compare_models(
             "versionTag": xgb_tag,
             "featureColumns": feature_cols,
             "medians": medians,
-            "residualStd": round(xgb_residual_std, 4),
+            "testRmse": xgb_metrics["rmse"],
             "metrics": xgb_metrics,
         },
         xgb_path,
@@ -115,7 +135,7 @@ def train_and_compare_models(
                 "versionTag": "baseline-xgb-v1",
                 "featureColumns": feature_cols,
                 "medians": medians,
-                "residualStd": round(xgb_residual_std, 4),
+                "testRmse": xgb_metrics["rmse"],
                 "metrics": xgb_metrics,
             }
             if recommended == "XGBOOST"
@@ -125,7 +145,7 @@ def train_and_compare_models(
                 "versionTag": "baseline-rf-v1",
                 "featureColumns": feature_cols,
                 "medians": medians,
-                "residualStd": round(rf_residual_std, 4),
+                "testRmse": rf_metrics["rmse"],
                 "metrics": rf_metrics,
             }
         )

@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f8faf8;
+  --foreground: #142118;
+  --card: #ffffff;
+  --card-foreground: #142118;
+  --primary: #1b5e3a;
+  --primary-foreground: #ffffff;
+  --secondary: #ebf2ed;
+  --secondary-foreground: #183625;
+  --muted: #eef2ef;
+  --muted-foreground: #526358;
+  --accent: #e3efe6;
+  --accent-foreground: #183625;
+  --destructive: #b42318;
+  --destructive-foreground: #ffffff;
+  --border: #d7e0d9;
+  --input: #c9d5cc;
+  --ring: #1b5e3a;
+  --radius: 0.5rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+}

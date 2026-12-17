@@ -1,0 +1,223 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  ADMIN
+  PENGELOLA
+  SUPERVISOR
+  PETUGAS_PENCATAT
+}
+
+enum DataSourceType {
+  MANUAL
+  CSV
+}
+
+enum AnomalySeverity {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum AnomalyStatus {
+  OPEN
+  CONFIRMED_VALID
+  REJECTED
+}
+
+enum ModelAlgorithm {
+  RANDOM_FOREST
+  XGBOOST
+}
+
+enum ShapDirection {
+  POSITIVE
+  NEGATIVE
+  NEUTRAL
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(PETUGAS_PENCATAT)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now()) @db.Timestamptz
+  updatedAt    DateTime @updatedAt @db.Timestamptz
+
+  recordedProductions ProductionRecord[] @relation("UserRecordedProductions")
+  reviewedAnomalies   AnomalyFlag[]      @relation("UserReviewedAnomalies")
+  operationalParams   OperationalParam[] @relation("UserUpdatedOperationalParams")
+  trainedModels       ModelVersion[]     @relation("UserTrainedModels")
+  requestedForecasts  ForecastResult[]   @relation("UserRequestedForecasts")
+}
+
+model Block {
+  id           String   @id @default(cuid())
+  code         String   @unique
+  name         String
+  afdeling     String
+  areaHa       Decimal  @db.Decimal(10, 2)
+  plantingYear Int
+  palmCount    Int?
+  soilType     String?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now()) @db.Timestamptz
+  updatedAt    DateTime @updatedAt @db.Timestamptz
+
+  productionRecords ProductionRecord[]
+  forecastResults   ForecastResult[]
+
+  @@index([afdeling])
+}
+
+model ProductionRecord {
+  id               String         @id @default(cuid())
+  blockId          String
+  block            Block          @relation(fields: [blockId], references: [id], onDelete: Restrict)
+  recordedById     String
+  recordedBy       User           @relation("UserRecordedProductions", fields: [recordedById], references: [id], onDelete: Restrict)
+  year             Int
+  month            Int
+  harvestAreaHa    Decimal        @db.Decimal(10, 2)
+  tbsTon           Decimal        @db.Decimal(12, 2)
+  bunchCount       Int?
+  avgBunchWeightKg Decimal?       @db.Decimal(8, 2)
+  rainfallMm       Decimal?       @db.Decimal(8, 2)
+  rainDays         Int?
+  fertilizerKg     Decimal?       @db.Decimal(12, 2)
+  extraFeatures    Json?
+  sourceType       DataSourceType @default(MANUAL)
+  sourceFilePath   String?
+  createdAt        DateTime       @default(now()) @db.Timestamptz
+  updatedAt        DateTime       @updatedAt @db.Timestamptz
+
+  anomalyFlag AnomalyFlag?
+
+  @@unique([blockId, year, month])
+  @@index([blockId])
+  @@index([recordedById])
+  @@index([year, month])
+}
+
+model AnomalyFlag {
+  id                 String           @id @default(cuid())
+  productionRecordId String           @unique
+  productionRecord   ProductionRecord @relation(fields: [productionRecordId], references: [id], onDelete: Cascade)
+  anomalyScore       Float
+  severity           AnomalySeverity
+  status             AnomalyStatus    @default(OPEN)
+  reasonSummary      String
+  reviewedById       String?
+  reviewedBy         User?            @relation("UserReviewedAnomalies", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt         DateTime?        @db.Timestamptz
+  reviewNote         String?
+  detectedAt         DateTime         @default(now()) @db.Timestamptz
+
+  @@index([reviewedById])
+  @@index([status, severity])
+}
+
+model OperationalParam {
+  id                         String   @id @default(cuid())
+  name                       String
+  effectiveFrom              DateTime @db.Timestamptz
+  harvesterCapacityTonPerDay Decimal  @db.Decimal(8, 2)
+  workingDaysPerMonth        Int
+  truckCapacityTon           Decimal  @db.Decimal(8, 2)
+  tripsPerTruckPerDay        Int
+  bufferPercent              Decimal  @default(10.00) @db.Decimal(5, 2)
+  isActive                   Boolean  @default(false)
+  updatedById                String
+  updatedBy                  User     @relation("UserUpdatedOperationalParams", fields: [updatedById], references: [id], onDelete: Restrict)
+  createdAt                  DateTime @default(now()) @db.Timestamptz
+  updatedAt                  DateTime @updatedAt @db.Timestamptz
+
+  forecastResults ForecastResult[]
+
+  @@index([updatedById])
+  @@index([isActive])
+}
+
+model ModelVersion {
+  id               String         @id @default(cuid())
+  versionTag       String         @unique
+  algorithm        ModelAlgorithm
+  artifactPath     String
+  featureColumns   Json
+  trainStartPeriod String
+  trainEndPeriod   String
+  testStartPeriod  String
+  testEndPeriod    String
+  trainRows        Int
+  testRows         Int
+  mae              Float
+  rmse             Float
+  mape             Float
+  r2               Float
+  isActive         Boolean        @default(false)
+  trainedById      String
+  trainedBy        User           @relation("UserTrainedModels", fields: [trainedById], references: [id], onDelete: Restrict)
+  trainedAt        DateTime       @default(now()) @db.Timestamptz
+
+  forecastResults ForecastResult[]
+
+  @@index([trainedById])
+  @@index([isActive])
+  @@index([algorithm, trainedAt])
+}
+
+model ForecastResult {
+  id                  String           @id @default(cuid())
+  blockId             String
+  block               Block            @relation(fields: [blockId], references: [id], onDelete: Restrict)
+  modelVersionId      String
+  modelVersion        ModelVersion     @relation(fields: [modelVersionId], references: [id], onDelete: Restrict)
+  operationalParamId  String
+  operationalParam    OperationalParam @relation(fields: [operationalParamId], references: [id], onDelete: Restrict)
+  requestedById       String
+  requestedBy         User             @relation("UserRequestedForecasts", fields: [requestedById], references: [id], onDelete: Restrict)
+  targetYear          Int
+  targetMonth         Int
+  predictedTbsTon     Decimal          @db.Decimal(12, 2)
+  lowerBoundTon       Decimal?         @db.Decimal(12, 2)
+  upperBoundTon       Decimal?         @db.Decimal(12, 2)
+  requiredHarvesters  Int
+  requiredTrucks      Int
+  requiredTripsPerDay Int
+  narrativeSummary    String
+  isFallback          Boolean          @default(false)
+  generatedAt         DateTime         @default(now()) @db.Timestamptz
+
+  shapContributions ShapContribution[]
+
+  @@index([blockId])
+  @@index([modelVersionId])
+  @@index([operationalParamId])
+  @@index([requestedById])
+  @@index([blockId, targetYear, targetMonth])
+}
+
+model ShapContribution {
+  id               String         @id @default(cuid())
+  forecastResultId String
+  forecastResult   ForecastResult @relation(fields: [forecastResultId], references: [id], onDelete: Cascade)
+  featureName      String
+  featureLabel     String
+  featureValue     String
+  shapValue        Float
+  impactDirection  ShapDirection
+  rank             Int
+  plainExplanation String
+
+  @@unique([forecastResultId, featureName])
+  @@index([forecastResultId])
+}

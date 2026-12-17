@@ -1,0 +1,39 @@
+services:
+  ml-api:
+    build:
+      context: ./apps/ml-api
+      dockerfile: Dockerfile
+    container_name: agroplan-ml-api
+    ports:
+      - "${ML_API_PORT:-8000}:8000"
+    environment:
+      PORT: "8000"
+      ML_API_INTERNAL_KEY: "${ML_API_INTERNAL_KEY:?Set ML_API_INTERNAL_KEY in .env}"
+      ALLOWED_ORIGINS: "${ALLOWED_ORIGINS:-http://localhost:3000}"
+      SUPABASE_URL: "${SUPABASE_URL:-}"
+      SUPABASE_SERVICE_ROLE_KEY: "${SUPABASE_SERVICE_ROLE_KEY:-}"
+      SUPABASE_STORAGE_BUCKET: "${SUPABASE_STORAGE_BUCKET:-agroplan-artifacts}"
+      LOCAL_ARTIFACT_DIR: "/app/artifacts"
+    volumes:
+      - ml_artifacts:/app/artifacts
+    restart: unless-stopped
+
+  # Optional local PostgreSQL for offline development:
+  # Run with: docker compose --profile local-db up -d
+  postgres:
+    image: postgres:16-alpine
+    container_name: agroplan-postgres
+    profiles: ["local-db"]
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: "${LOCAL_PG_USER:-agroplan}"
+      POSTGRES_PASSWORD: "${LOCAL_PG_PASSWORD:-agroplan_dev_pass}"
+      POSTGRES_DB: "${LOCAL_PG_DB:-agroplan}"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  ml_artifacts:
+  pg_data:

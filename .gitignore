@@ -1,0 +1,23 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Node / Next.js
+node_modules/
+apps/web/.next/
+apps/web/out/
+*.tsbuildinfo
+
+# Python / ML API
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+apps/ml-api/artifacts/*.joblib
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db

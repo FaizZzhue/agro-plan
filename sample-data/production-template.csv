@@ -1,0 +1,4 @@
+block_code,year,month,harvest_area_ha,tbs_ton,bunch_count,avg_bunch_weight_kg,rainfall_mm,rain_days,fertilizer_kg
+AFD1-B01,2025,1,42.50,86.40,5400,16.00,225.50,14,4200.00
+AFD1-B01,2025,2,42.50,82.10,5196,15.80,198.00,12,4100.00
+AFD1-B02,2025,1,38.00,74.80,4825,15.50,225.50,14,3800.00

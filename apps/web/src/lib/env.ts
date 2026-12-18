@@ -11,7 +11,7 @@ const ServerEnvSchema = z.object({
   SUPABASE_URL: z.string().url().optional(),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1).optional(),
   SUPABASE_STORAGE_BUCKET: z.string().min(1).default("agroplan-artifacts"),
-  NEXT_PUBLIC_ENABLE_DEMO_HINTS: z
+  NEXT_PUBLIC_SHOW_DEMO_CREDENTIALS: z
     .enum(["true", "false"])
     .optional()
     .default("false"),

@@ -10,7 +10,7 @@ export default async function LoginPage() {
 
   const showDemoHints =
     process.env.NODE_ENV !== "production" ||
-    process.env.NEXT_PUBLIC_ENABLE_DEMO_HINTS === "true";
+    process.env.NEXT_PUBLIC_SHOW_DEMO_CREDENTIALS === "true";
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-4 py-12">

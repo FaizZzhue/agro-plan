@@ -72,8 +72,8 @@ def _build_narrative_summary(
     contributions: list[dict[str, Any]],
 ) -> str:
     month_label = MONTH_NAMES_ID[target_month] if 1 <= target_month <= 12 else str(target_month)
-    positives = [c["featureLabel"].lower() for c in contributions if c["shapValue"] > 0.25][:2]
-    negatives = [c["featureLabel"].lower() for c in contributions if c["shapValue"] < -0.25][:2]
+    positives = [c["featureLabel"] for c in contributions if c["shapValue"] > 0.25][:2]
+    negatives = [c["featureLabel"] for c in contributions if c["shapValue"] < -0.25][:2]
     delta = predicted_ton - base_value
     comparison = (
         f"lebih tinggi {abs(delta):.2f} ton"

@@ -16,7 +16,13 @@ __pycache__/
 venv/
 .pytest_cache/
 apps/ml-api/artifacts/**/*.joblib
+apps/ml-api/artifacts/trained/
+apps/ml-api/artifacts/models/
+apps/ml-api/artifacts/tests/
+apps/ml-api/artifacts/baseline/runs/
+!apps/ml-api/artifacts/baseline/
 !apps/ml-api/artifacts/baseline/baseline-model.joblib
+!apps/ml-api/artifacts/baseline/*.json
 
 # Logs & OS
 *.log

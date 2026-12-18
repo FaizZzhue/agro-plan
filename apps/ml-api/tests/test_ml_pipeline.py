@@ -125,3 +125,4 @@ def test_train_and_predict_explain_pipeline() -> None:
     feature_names = {item["featureName"] for item in pred_data["shapContributions"]}
     assert "monthSin" not in feature_names and "monthCos" not in feature_names
     assert "dibandingkan rata-rata dasar produksi blok" in pred_data["narrativeSummary"]
+    assert "Pola Musiman (Januari)" in pred_data["narrativeSummary"]

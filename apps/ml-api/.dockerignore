@@ -4,5 +4,8 @@ __pycache__/
 venv/
 .env
 .pytest_cache/
-artifacts/*.joblib
+artifacts/**/*.joblib
+!artifacts/baseline/
+!artifacts/baseline/baseline-model.joblib
+!artifacts/baseline/*.json
 *.log

@@ -68,7 +68,7 @@ export async function importProductionCsv(params: {
   const blockMap = new Map(blocks.map((block) => [block.code.toUpperCase(), block.id]));
 
   const rejectedRows: CsvRejectedRow[] = [...parsed.rejectedRows];
-  let savedCount = 0;
+  const entriesToSave: productionRepo.ProductionUpsertEntry[] = [];
 
   for (const row of parsed.validRows) {
     const code = row.data.blockCode.trim().toUpperCase();
@@ -82,15 +82,17 @@ export async function importProductionCsv(params: {
       continue;
     }
 
-    await productionRepo.upsertProductionRecord({
+    entriesToSave.push({
       blockId,
       recordedById: params.recordedById,
       input: { ...row.data, blockCode: code },
       sourceType: "CSV",
       sourceFilePath: params.fileName ? `csv-uploads/${params.fileName}` : null,
     });
-    savedCount++;
   }
+
+  const savedCount =
+    await productionRepo.upsertProductionRecordsBatch(entriesToSave);
 
   const anomalyScan: AnomalyScanSummary =
     savedCount > 0

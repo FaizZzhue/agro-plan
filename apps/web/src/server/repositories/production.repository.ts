@@ -83,6 +83,75 @@ export async function upsertProductionRecord(params: {
   });
 }
 
+export type ProductionUpsertEntry = {
+  blockId: string;
+  recordedById: string;
+  input: CreateProductionInput;
+  sourceType: DataSourceType;
+  sourceFilePath?: string | null;
+};
+
+const UPSERT_CHUNK_SIZE = 50;
+
+export async function upsertProductionRecordsBatch(
+  entries: readonly ProductionUpsertEntry[],
+): Promise<number> {
+  if (entries.length === 0) return 0;
+
+  // Chunked transactions avoid N sequential network RTTs to remote Supabase
+  for (let i = 0; i < entries.length; i += UPSERT_CHUNK_SIZE) {
+    const chunk = entries.slice(i, i + UPSERT_CHUNK_SIZE);
+    await prisma.$transaction(
+      chunk.map((entry) => {
+        const extraJson = (entry.input.extraFeatures ?? undefined) as
+          | Prisma.InputJsonValue
+          | undefined;
+        return prisma.productionRecord.upsert({
+          where: {
+            blockId_year_month: {
+              blockId: entry.blockId,
+              year: entry.input.year,
+              month: entry.input.month,
+            },
+          },
+          update: {
+            harvestAreaHa: entry.input.harvestAreaHa,
+            tbsTon: entry.input.tbsTon,
+            bunchCount: entry.input.bunchCount ?? null,
+            avgBunchWeightKg: entry.input.avgBunchWeightKg ?? null,
+            rainfallMm: entry.input.rainfallMm ?? null,
+            rainDays: entry.input.rainDays ?? null,
+            fertilizerKg: entry.input.fertilizerKg ?? null,
+            ...(extraJson !== undefined ? { extraFeatures: extraJson } : {}),
+            sourceType: entry.sourceType,
+            ...(entry.sourceFilePath !== undefined
+              ? { sourceFilePath: entry.sourceFilePath }
+              : {}),
+          },
+          create: {
+            blockId: entry.blockId,
+            recordedById: entry.recordedById,
+            year: entry.input.year,
+            month: entry.input.month,
+            harvestAreaHa: entry.input.harvestAreaHa,
+            tbsTon: entry.input.tbsTon,
+            bunchCount: entry.input.bunchCount ?? null,
+            avgBunchWeightKg: entry.input.avgBunchWeightKg ?? null,
+            rainfallMm: entry.input.rainfallMm ?? null,
+            rainDays: entry.input.rainDays ?? null,
+            fertilizerKg: entry.input.fertilizerKg ?? null,
+            ...(extraJson !== undefined ? { extraFeatures: extraJson } : {}),
+            sourceType: entry.sourceType,
+            sourceFilePath: entry.sourceFilePath ?? null,
+          },
+        });
+      }),
+    );
+  }
+
+  return entries.length;
+}
+
 export async function listRecordsForAnomalyScan(limit = 1000) {
   return prisma.productionRecord.findMany({
     include: {

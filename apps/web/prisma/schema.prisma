@@ -43,6 +43,20 @@ enum ShapDirection {
   NEUTRAL
 }
 
+enum WeighTicketStatus {
+  MENUNGGU_TARA
+  PERLU_VERIFIKASI
+  TERVERIFIKASI
+  DITOLAK
+}
+
+enum AttendanceStatus {
+  HADIR
+  IZIN
+  SAKIT
+  ALPA
+}
+
 model User {
   id           String   @id @default(cuid())
   name         String
@@ -56,8 +70,13 @@ model User {
   recordedProductions ProductionRecord[] @relation("UserRecordedProductions")
   reviewedAnomalies   AnomalyFlag[]      @relation("UserReviewedAnomalies")
   operationalParams   OperationalParam[] @relation("UserUpdatedOperationalParams")
-  trainedModels       ModelVersion[]     @relation("UserTrainedModels")
-  requestedForecasts  ForecastResult[]   @relation("UserRequestedForecasts")
+  trainedModels         ModelVersion[]      @relation("UserTrainedModels")
+  requestedForecasts    ForecastResult[]    @relation("UserRequestedForecasts")
+  updatedTariffs        OperationalTariff[] @relation("UserUpdatedTariffs")
+  recordedWeighTickets  WeighTicket[]       @relation("UserRecordedWeighTickets")
+  verifiedWeighTickets  WeighTicket[]       @relation("UserVerifiedWeighTickets")
+  recordedWorkLogs      HarvestWorkLog[]    @relation("UserRecordedWorkLogs")
+  verifiedWorkLogs      HarvestWorkLog[]    @relation("UserVerifiedWorkLogs")
 }
 
 model Block {
@@ -75,6 +94,8 @@ model Block {
 
   productionRecords ProductionRecord[]
   forecastResults   ForecastResult[]
+  weighTickets      WeighTicket[]
+  harvestWorkLogs   HarvestWorkLog[]
 
   @@index([afdeling])
 }
@@ -220,4 +241,131 @@ model ShapContribution {
 
   @@unique([forecastResultId, featureName])
   @@index([forecastResultId])
+}
+
+model Harvester {
+  id           String   @id @default(cuid())
+  employeeCode String   @unique
+  name         String
+  afdeling     String
+  phone        String?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now()) @db.Timestamptz
+  updatedAt    DateTime @updatedAt @db.Timestamptz
+
+  workLogs HarvestWorkLog[]
+
+  @@index([afdeling])
+  @@index([isActive])
+}
+
+model Truck {
+  id             String   @id @default(cuid())
+  plateNumber    String   @unique
+  driverName     String
+  capacityTon    Decimal  @db.Decimal(8, 2)
+  standardTareKg Decimal  @db.Decimal(10, 2)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now()) @db.Timestamptz
+  updatedAt      DateTime @updatedAt @db.Timestamptz
+
+  weighTickets WeighTicket[]
+
+  @@index([isActive])
+}
+
+model OperationalTariff {
+  id                      String   @id @default(cuid())
+  name                    String
+  dailyBasisKg            Decimal  @db.Decimal(10, 2)
+  baseDailyWageIdr        Decimal  @db.Decimal(12, 2)
+  excessBonusPerKgIdr     Decimal  @db.Decimal(10, 2)
+  looseFruitBonusPerKgIdr Decimal  @db.Decimal(10, 2)
+  varianceAlertPct        Decimal  @default(5.00) @db.Decimal(5, 2)
+  tareDeviationAlertKg    Decimal  @default(250.00) @db.Decimal(8, 2)
+  isActive                Boolean  @default(false)
+  updatedById             String
+  updatedBy               User     @relation("UserUpdatedTariffs", fields: [updatedById], references: [id], onDelete: Restrict)
+  createdAt               DateTime @default(now()) @db.Timestamptz
+  updatedAt               DateTime @updatedAt @db.Timestamptz
+
+  @@index([updatedById])
+  @@index([isActive])
+}
+
+model WeighTicket {
+  id               String            @id @default(cuid())
+  ticketNumber     String            @unique
+  spbNumber        String?
+  blockId          String
+  block            Block             @relation(fields: [blockId], references: [id], onDelete: Restrict)
+  truckId          String
+  truck            Truck             @relation(fields: [truckId], references: [id], onDelete: Restrict)
+  recordedById     String
+  recordedBy       User              @relation("UserRecordedWeighTickets", fields: [recordedById], references: [id], onDelete: Restrict)
+  verifiedById     String?
+  verifiedBy       User?             @relation("UserVerifiedWeighTickets", fields: [verifiedById], references: [id], onDelete: SetNull)
+  ticketDate       DateTime          @db.Timestamptz
+  brutoKg          Decimal           @db.Decimal(12, 2)
+  taraKg           Decimal?          @db.Decimal(12, 2)
+  refaksiPct       Decimal           @default(0.00) @db.Decimal(5, 2)
+  deductionKg      Decimal?          @db.Decimal(12, 2)
+  nettoKg          Decimal?          @db.Decimal(12, 2)
+  bunchCount       Int               @default(0)
+  bjrKg            Decimal?          @db.Decimal(8, 2)
+  tphEstimateKg    Decimal?          @db.Decimal(12, 2)
+  varianceKg       Decimal?          @db.Decimal(12, 2)
+  variancePct      Decimal?          @db.Decimal(6, 2)
+  restanKg         Decimal           @default(0.00) @db.Decimal(12, 2)
+  departedAt       DateTime?         @db.Timestamptz
+  arrivedMillAt    DateTime?         @db.Timestamptz
+  unloadedAt       DateTime?         @db.Timestamptz
+  millWaitMinutes  Int?
+  status           WeighTicketStatus @default(MENUNGGU_TARA)
+  verificationNote String?
+  verifiedAt       DateTime?         @db.Timestamptz
+  reconciledAt     DateTime?         @db.Timestamptz
+  createdAt        DateTime          @default(now()) @db.Timestamptz
+  updatedAt        DateTime          @updatedAt @db.Timestamptz
+
+  @@index([blockId])
+  @@index([truckId])
+  @@index([recordedById])
+  @@index([verifiedById])
+  @@index([status, ticketDate])
+}
+
+model HarvestWorkLog {
+  id               String           @id @default(cuid())
+  workDate         DateTime         @db.Timestamptz
+  blockId          String
+  block            Block            @relation(fields: [blockId], references: [id], onDelete: Restrict)
+  harvesterId      String
+  harvester        Harvester        @relation(fields: [harvesterId], references: [id], onDelete: Restrict)
+  recordedById     String
+  recordedBy       User             @relation("UserRecordedWorkLogs", fields: [recordedById], references: [id], onDelete: Restrict)
+  verifiedById     String?
+  verifiedBy       User?            @relation("UserVerifiedWorkLogs", fields: [verifiedById], references: [id], onDelete: SetNull)
+  attendance       AttendanceStatus @default(HADIR)
+  startTime        String?
+  endTime          String?
+  breakMinutes     Int              @default(60)
+  effectiveHours   Decimal          @default(0.00) @db.Decimal(5, 2)
+  bunchCount       Int              @default(0)
+  harvestedKg      Decimal          @default(0.00) @db.Decimal(12, 2)
+  looseFruitKg     Decimal          @default(0.00) @db.Decimal(10, 2)
+  basisKg          Decimal          @default(0.00) @db.Decimal(10, 2)
+  excessBasisKg    Decimal          @default(0.00) @db.Decimal(12, 2)
+  estimatedWageIdr Decimal          @default(0.00) @db.Decimal(12, 2)
+  isVerified       Boolean          @default(false)
+  notes            String?
+  createdAt        DateTime         @default(now()) @db.Timestamptz
+  updatedAt        DateTime         @updatedAt @db.Timestamptz
+
+  @@unique([workDate, blockId, harvesterId])
+  @@index([blockId])
+  @@index([harvesterId])
+  @@index([recordedById])
+  @@index([verifiedById])
+  @@index([workDate])
 }

@@ -14,8 +14,7 @@ import { Input } from "@/components/ui/input";
 import { loginAction, type LoginActionState } from "@/features/auth/actions";
 
 const DEMO_ACCOUNT_EMAILS = [
-  { role: "ADMIN", email: "admin@agroplan.local" },
-  { role: "PENGELOLA", email: "pengelola@agroplan.local" },
+  { role: "ADMIN & PENGELOLA", email: "admin@agroplan.local" },
   { role: "SUPERVISOR", email: "supervisor@agroplan.local" },
   { role: "PETUGAS_PENCATAT", email: "petugas@agroplan.local" },
 ] as const;
@@ -103,7 +102,7 @@ export function LoginForm({ showDemoHints }: LoginFormProps) {
               Akun Demo Evaluasi (isi cepat email; lihat kata sandi demo di
               README):
             </p>
-            <div className="mt-2 grid grid-cols-2 gap-2">
+            <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
               {DEMO_ACCOUNT_EMAILS.map((account) => (
                 <Button
                   key={account.role}

@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Plus, RefreshCw, Search } from "lucide-react";
+import { Pencil, Plus, PowerOff, RefreshCw, Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { IconActionButton } from "@/components/ui/icon-action-button";
 import { Input } from "@/components/ui/input";
 
 type BlockRow = {
@@ -359,18 +360,18 @@ export function BlocksManager({
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-border bg-card">
-        <table className="w-full text-left text-sm">
+      <div className="overflow-x-auto rounded-2xl border border-border bg-card">
+        <table className="w-full text-center text-sm">
           <thead className="border-b border-border bg-muted/50 text-xs text-muted-foreground">
             <tr>
-              <th className="px-4 py-3 font-medium">Kode</th>
-              <th className="px-4 py-3 font-medium">Nama Blok</th>
-              <th className="px-4 py-3 font-medium">Afdeling</th>
-              <th className="px-4 py-3 font-medium">Luas (ha)</th>
-              <th className="px-4 py-3 font-medium">Tahun Tanam</th>
-              <th className="px-4 py-3 font-medium">Status</th>
+              <th className="px-4 py-3 text-center font-medium">Kode</th>
+              <th className="px-4 py-3 text-center font-medium">Nama Blok</th>
+              <th className="px-4 py-3 text-center font-medium">Afdeling</th>
+              <th className="px-4 py-3 text-center font-medium">Luas (ha)</th>
+              <th className="px-4 py-3 text-center font-medium">Tahun Tanam</th>
+              <th className="px-4 py-3 text-center font-medium">Status</th>
               {canEdit || canDelete ? (
-                <th className="px-4 py-3 font-medium text-right">Aksi</th>
+                <th className="px-4 py-3 text-center font-medium">Aksi</th>
               ) : null}
             </tr>
           </thead>
@@ -395,41 +396,46 @@ export function BlocksManager({
               </tr>
             ) : (
               blocks.map((row) => (
-                <tr key={row.id}>
-                  <td className="px-4 py-3 font-medium">{row.code}</td>
-                  <td className="px-4 py-3">{row.name}</td>
-                  <td className="px-4 py-3 text-muted-foreground">
+                <tr key={row.id} className="hover:bg-muted/20">
+                  <td className="px-4 py-3 text-center font-medium">{row.code}</td>
+                  <td className="px-4 py-3 text-center">{row.name}</td>
+                  <td className="px-4 py-3 text-center text-muted-foreground">
                     {row.afdeling}
                   </td>
-                  <td className="px-4 py-3">{row.areaHa.toFixed(2)}</td>
-                  <td className="px-4 py-3">{row.plantingYear}</td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-3 text-center tabular-nums">
+                    {row.areaHa.toFixed(2)}
+                  </td>
+                  <td className="px-4 py-3 text-center tabular-nums">
+                    {row.plantingYear}
+                  </td>
+                  <td className="px-4 py-3 text-center">
                     <Badge variant={row.isActive ? "secondary" : "outline"}>
                       {row.isActive ? "Aktif" : "Nonaktif"}
                     </Badge>
                   </td>
                   {canEdit || canDelete ? (
-                    <td className="px-4 py-3 text-right">
-                      <div className="inline-flex gap-2">
+                    <td className="px-4 py-3 text-center">
+                      <div className="inline-flex items-center justify-center gap-1.5">
                         {canEdit ? (
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
+                          <IconActionButton
+                            label={`Edit blok ${row.code}`}
+                            tone="primary"
                             onClick={() => openEdit(row)}
                           >
-                            Edit
-                          </Button>
+                            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                          </IconActionButton>
                         ) : null}
                         {canDelete && row.isActive ? (
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
+                          <IconActionButton
+                            label={`Nonaktifkan blok ${row.code}`}
+                            tone="danger"
                             onClick={() => void handleDeactivate(row)}
                           >
-                            Nonaktifkan
-                          </Button>
+                            <PowerOff
+                              className="h-3.5 w-3.5"
+                              aria-hidden="true"
+                            />
+                          </IconActionButton>
                         ) : null}
                       </div>
                     </td>

@@ -2,7 +2,7 @@ import { ModelsManager } from "@/features/models/models-manager";
 import { requirePageRole } from "@/server/auth/guards";
 
 export default async function ModelsPage() {
-  const user = await requirePageRole(["ADMIN", "PENGELOLA", "SUPERVISOR"]);
+  const user = await requirePageRole(["ADMIN", "PENGELOLA"]);
 
   return (
     <ModelsManager

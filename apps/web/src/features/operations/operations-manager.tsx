@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { BarChart3, Calculator, GitCompare, Save } from "lucide-react";
+import { BarChart3, Calculator, Download, GitCompare, Save, Sparkles } from "lucide-react";
 import {
   Bar,
   BarChart,
@@ -131,6 +131,42 @@ export function OperationsManager({ canEditParams }: OperationsManagerProps) {
     );
   }, [computedRows]);
 
+  async function handleApply30DayActuals() {
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await fetch("/api/operations/actuals");
+      const json = (await res.json()) as {
+        success: boolean;
+        data?: {
+          sampleWorkLogs: number;
+          sampleTickets: number;
+          avgHarvesterTonPerDay: number | null;
+          avgTruckLoadTon: number | null;
+        };
+      };
+      if (!res.ok || !json.success || !json.data) {
+        setError("Gagal mengambil rata-rata aktual 30 hari terakhir.");
+        return;
+      }
+      const { avgHarvesterTonPerDay, avgTruckLoadTon, sampleWorkLogs, sampleTickets } = json.data;
+      if (avgHarvesterTonPerDay === null && avgTruckLoadTon === null) {
+        setError("Belum ada log kerja atau tiket TERVERIFIKASI dalam 30 hari terakhir.");
+        return;
+      }
+      setParams((prev) => ({
+        ...prev,
+        ...(avgHarvesterTonPerDay ? { harvesterCapacityTonPerDay: avgHarvesterTonPerDay } : {}),
+        ...(avgTruckLoadTon ? { truckCapacityTon: avgTruckLoadTon } : {}),
+      }));
+      setNotice(
+        `Parameter diisi dari rata-rata aktual 30 hari (${sampleWorkLogs} log pemanen, ${sampleTickets} tiket valid).`,
+      );
+    } catch {
+      setError("Tidak dapat terhubung ke server.");
+    }
+  }
+
   async function handleSaveParams(event: React.FormEvent) {
     event.preventDefault();
     setSaving(true);
@@ -158,6 +194,41 @@ export function OperationsManager({ canEditParams }: OperationsManagerProps) {
     } finally {
       setSaving(false);
     }
+  }
+
+  function handleExportCsv() {
+    if (computedRows.length === 0) return;
+    const header = [
+      "block_code",
+      "afdeling",
+      "target_period",
+      "predicted_tbs_ton",
+      "daily_tbs_ton",
+      "required_harvesters",
+      "required_trips_per_day",
+      "required_trucks",
+    ];
+    const lines = computedRows.map((row) =>
+      [
+        row.blockCode,
+        row.afdeling,
+        row.targetPeriod,
+        row.predictedTbsTon.toFixed(2),
+        row.dailyTbsTon.toFixed(2),
+        row.requiredHarvesters,
+        row.requiredTripsPerDay,
+        row.requiredTrucks,
+      ].join(","),
+    );
+    const blob = new Blob([[header.join(","), ...lines].join("\n")], {
+      type: "text/csv;charset=utf-8;",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "agroplan-rencana-pemanen-armada.csv";
+    link.click();
+    URL.revokeObjectURL(url);
   }
 
   return (
@@ -334,8 +405,16 @@ export function OperationsManager({ canEditParams }: OperationsManagerProps) {
                   />
                 </div>
 
-                {canEditParams ? (
-                  <div className="md:col-span-3 flex justify-end">
+                <div className="md:col-span-3 flex flex-wrap items-center justify-between gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => void handleApply30DayActuals()}
+                  >
+                    <Sparkles className="h-4 w-4" aria-hidden="true" />
+                    <span>Gunakan rata-rata aktual dari log 30 hari terakhir</span>
+                  </Button>
+                  {canEditParams ? (
                     <Button type="submit" disabled={saving}>
                       <Save className="h-4 w-4" aria-hidden="true" />
                       <span>
@@ -344,8 +423,8 @@ export function OperationsManager({ canEditParams }: OperationsManagerProps) {
                           : "Simpan sebagai Parameter Aktif"}
                       </span>
                     </Button>
-                  </div>
-                ) : null}
+                  ) : null}
+                </div>
               </form>
             </CardContent>
           </Card>
@@ -381,17 +460,33 @@ export function OperationsManager({ canEditParams }: OperationsManagerProps) {
             </Card>
           </div>
 
-          <div className="overflow-x-auto rounded-lg border border-border bg-card">
-            <table className="w-full text-left text-sm">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm font-medium text-foreground">
+              Alokasi Pemanen & Armada per Blok
+            </p>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={computedRows.length === 0}
+              onClick={handleExportCsv}
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Ekspor CSV Rencana</span>
+            </Button>
+          </div>
+
+          <div className="overflow-x-auto rounded-2xl border border-border bg-card">
+            <table className="w-full text-center text-sm">
               <thead className="border-b border-border bg-muted/50 text-xs text-muted-foreground">
                 <tr>
-                  <th className="px-4 py-3 font-medium">Blok</th>
-                  <th className="px-4 py-3 font-medium">Periode</th>
-                  <th className="px-4 py-3 font-medium">Prediksi TBS</th>
-                  <th className="px-4 py-3 font-medium">Target Harian</th>
-                  <th className="px-4 py-3 font-medium">Pemanen (HK)</th>
-                  <th className="px-4 py-3 font-medium">Ritase / Hari</th>
-                  <th className="px-4 py-3 font-medium">Armada Truk</th>
+                  <th className="px-4 py-3 text-center font-medium">Blok</th>
+                  <th className="px-4 py-3 text-center font-medium">Periode</th>
+                  <th className="px-4 py-3 text-center font-medium">Prediksi TBS</th>
+                  <th className="px-4 py-3 text-center font-medium">Target Harian</th>
+                  <th className="px-4 py-3 text-center font-medium">Pemanen (HK)</th>
+                  <th className="px-4 py-3 text-center font-medium">Ritase / Hari</th>
+                  <th className="px-4 py-3 text-center font-medium">Armada Truk</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -402,25 +497,29 @@ export function OperationsManager({ canEditParams }: OperationsManagerProps) {
                       className="px-4 py-6 text-center text-muted-foreground"
                     >
                       Belum ada prediksi tersimpan. Jalankan prediksi di menu
-                      Prediksi & SHAP terlebih dahulu.
+                      Prediksi &amp; SHAP terlebih dahulu.
                     </td>
                   </tr>
                 ) : (
                   computedRows.map((row) => (
-                    <tr key={row.blockId}>
-                      <td className="px-4 py-3 font-medium">{row.blockCode}</td>
-                      <td className="px-4 py-3">{row.targetPeriod}</td>
-                      <td className="px-4 py-3">
+                    <tr key={row.blockId} className="hover:bg-muted/20">
+                      <td className="px-4 py-3 text-center font-medium">
+                        {row.blockCode}
+                      </td>
+                      <td className="px-4 py-3 text-center">{row.targetPeriod}</td>
+                      <td className="px-4 py-3 text-center tabular-nums">
                         {row.predictedTbsTon.toFixed(2)} ton
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-3 text-center tabular-nums">
                         {row.dailyTbsTon.toFixed(2)} ton/hr
                       </td>
-                      <td className="px-4 py-3 font-medium">
+                      <td className="px-4 py-3 text-center font-medium tabular-nums">
                         {row.requiredHarvesters} orang
                       </td>
-                      <td className="px-4 py-3">{row.requiredTripsPerDay}</td>
-                      <td className="px-4 py-3 font-medium">
+                      <td className="px-4 py-3 text-center tabular-nums">
+                        {row.requiredTripsPerDay}
+                      </td>
+                      <td className="px-4 py-3 text-center font-medium tabular-nums">
                         {row.requiredTrucks} unit
                       </td>
                     </tr>
@@ -470,36 +569,36 @@ export function OperationsManager({ canEditParams }: OperationsManagerProps) {
                 </CardContent>
               </Card>
 
-              <div className="overflow-x-auto rounded-lg border border-border bg-card">
-                <table className="w-full text-left text-sm">
+              <div className="overflow-x-auto rounded-2xl border border-border bg-card">
+                <table className="w-full text-center text-sm">
                   <thead className="border-b border-border bg-muted/50 text-xs text-muted-foreground">
                     <tr>
-                      <th className="px-4 py-3 font-medium">Blok</th>
-                      <th className="px-4 py-3 font-medium">Periode</th>
-                      <th className="px-4 py-3 font-medium">Prediksi (ton)</th>
-                      <th className="px-4 py-3 font-medium">Realisasi (ton)</th>
-                      <th className="px-4 py-3 font-medium">Selisih (ton)</th>
-                      <th className="px-4 py-3 font-medium">Galat (%)</th>
+                      <th className="px-4 py-3 text-center font-medium">Blok</th>
+                      <th className="px-4 py-3 text-center font-medium">Periode</th>
+                      <th className="px-4 py-3 text-center font-medium">Prediksi (ton)</th>
+                      <th className="px-4 py-3 text-center font-medium">Realisasi (ton)</th>
+                      <th className="px-4 py-3 text-center font-medium">Selisih (ton)</th>
+                      <th className="px-4 py-3 text-center font-medium">Galat (%)</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
                     {data.forecastVsActual.map((row) => (
-                      <tr key={row.id}>
-                        <td className="px-4 py-3 font-medium">
+                      <tr key={row.id} className="hover:bg-muted/20">
+                        <td className="px-4 py-3 text-center font-medium">
                           {row.blockCode}
                         </td>
-                        <td className="px-4 py-3">{row.period}</td>
-                        <td className="px-4 py-3">
+                        <td className="px-4 py-3 text-center">{row.period}</td>
+                        <td className="px-4 py-3 text-center tabular-nums">
                           {row.predictedTon.toFixed(2)}
                         </td>
-                        <td className="px-4 py-3">
+                        <td className="px-4 py-3 text-center tabular-nums">
                           {row.actualTon.toFixed(2)}
                         </td>
-                        <td className="px-4 py-3">
+                        <td className="px-4 py-3 text-center tabular-nums">
                           {row.diffTon >= 0 ? "+" : ""}
                           {row.diffTon.toFixed(2)}
                         </td>
-                        <td className="px-4 py-3">
+                        <td className="px-4 py-3 text-center">
                           <Badge
                             variant={
                               row.errorPct > 15 ? "destructive" : "secondary"
@@ -562,31 +661,33 @@ export function OperationsManager({ canEditParams }: OperationsManagerProps) {
             </CardContent>
           </Card>
 
-          <div className="overflow-x-auto rounded-lg border border-border bg-card">
-            <table className="w-full text-left text-sm">
+          <div className="overflow-x-auto rounded-2xl border border-border bg-card">
+            <table className="w-full text-center text-sm">
               <thead className="border-b border-border bg-muted/50 text-xs text-muted-foreground">
                 <tr>
-                  <th className="px-4 py-3 font-medium">Blok</th>
-                  <th className="px-4 py-3 font-medium">Afdeling</th>
-                  <th className="px-4 py-3 font-medium">Kelompok Umur</th>
-                  <th className="px-4 py-3 font-medium">Rata-rata ton/ha</th>
-                  <th className="px-4 py-3 font-medium">Status Kinerja</th>
+                  <th className="px-4 py-3 text-center font-medium">Blok</th>
+                  <th className="px-4 py-3 text-center font-medium">Afdeling</th>
+                  <th className="px-4 py-3 text-center font-medium">Kelompok Umur</th>
+                  <th className="px-4 py-3 text-center font-medium">Rata-rata ton/ha</th>
+                  <th className="px-4 py-3 text-center font-medium">Status Kinerja</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {(data?.blockProductivity ?? []).map((row) => (
-                  <tr key={row.blockCode}>
-                    <td className="px-4 py-3 font-medium">{row.blockCode}</td>
-                    <td className="px-4 py-3 text-muted-foreground">
+                  <tr key={row.blockCode} className="hover:bg-muted/20">
+                    <td className="px-4 py-3 text-center font-medium">
+                      {row.blockCode}
+                    </td>
+                    <td className="px-4 py-3 text-center text-muted-foreground">
                       {row.afdeling}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3 text-center">
                       {row.ageGroup} ({row.palmAgeYears} thn)
                     </td>
-                    <td className="px-4 py-3 font-medium">
+                    <td className="px-4 py-3 text-center font-medium tabular-nums">
                       {row.avgYieldPerHa.toFixed(2)} ton/ha
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3 text-center">
                       <Badge
                         variant={
                           row.belowEstateAverage ? "destructive" : "secondary"

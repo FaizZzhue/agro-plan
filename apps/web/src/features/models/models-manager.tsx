@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { CheckCircle2, Cpu, Play, RefreshCw } from "lucide-react";
+import { CheckCircle2, Cpu, Play, Power, RefreshCw } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { IconActionButton } from "@/components/ui/icon-action-button";
 
 type ModelRow = {
   id: string;
@@ -216,20 +217,20 @@ export function ModelsManager({ canTrain, canActivate }: ModelsManagerProps) {
         </Card>
       ) : null}
 
-      <div className="overflow-x-auto rounded-lg border border-border bg-card">
-        <table className="w-full text-left text-sm">
+      <div className="overflow-x-auto rounded-2xl border border-border bg-card">
+        <table className="w-full text-center text-sm">
           <thead className="border-b border-border bg-muted/50 text-xs text-muted-foreground">
             <tr>
-              <th className="px-4 py-3 font-medium">Versi</th>
-              <th className="px-4 py-3 font-medium">Algoritma</th>
-              <th className="px-4 py-3 font-medium">Periode Latih / Uji</th>
-              <th className="px-4 py-3 font-medium">MAE</th>
-              <th className="px-4 py-3 font-medium">RMSE</th>
-              <th className="px-4 py-3 font-medium">MAPE</th>
-              <th className="px-4 py-3 font-medium">R²</th>
-              <th className="px-4 py-3 font-medium">Status</th>
+              <th className="px-4 py-3 text-center font-medium">Versi</th>
+              <th className="px-4 py-3 text-center font-medium">Algoritma</th>
+              <th className="px-4 py-3 text-center font-medium">Periode Latih / Uji</th>
+              <th className="px-4 py-3 text-center font-medium">MAE</th>
+              <th className="px-4 py-3 text-center font-medium">RMSE</th>
+              <th className="px-4 py-3 text-center font-medium">MAPE</th>
+              <th className="px-4 py-3 text-center font-medium">R²</th>
+              <th className="px-4 py-3 text-center font-medium">Status</th>
               {canActivate ? (
-                <th className="px-4 py-3 font-medium text-right">Aksi</th>
+                <th className="px-4 py-3 text-center font-medium">Aksi</th>
               ) : null}
             </tr>
           </thead>
@@ -255,22 +256,22 @@ export function ModelsManager({ canTrain, canActivate }: ModelsManagerProps) {
               </tr>
             ) : (
               models.map((row) => (
-                <tr key={row.id}>
-                  <td className="px-4 py-3">
+                <tr key={row.id} className="hover:bg-muted/20">
+                  <td className="px-4 py-3 text-center">
                     <div className="font-medium">{row.versionTag}</div>
                     <div className="text-xs text-muted-foreground">
                       {new Date(row.trainedAt).toLocaleDateString("id-ID")}
                     </div>
                   </td>
-                  <td className="px-4 py-3">
-                    <div className="flex flex-wrap gap-1">
+                  <td className="px-4 py-3 text-center">
+                    <div className="inline-flex flex-wrap justify-center gap-1">
                       <Badge variant="secondary">{row.algorithm}</Badge>
                       {row.versionTag.includes("baseline") ? (
                         <Badge variant="outline">Simulasi Demo</Badge>
                       ) : null}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-xs text-muted-foreground">
+                  <td className="px-4 py-3 text-center text-xs text-muted-foreground">
                     <div>
                       Latih: {row.trainStartPeriod} s.d. {row.trainEndPeriod} (
                       {row.trainRows})
@@ -280,15 +281,19 @@ export function ModelsManager({ canTrain, canActivate }: ModelsManagerProps) {
                       {row.testRows})
                     </div>
                   </td>
-                  <td className="px-4 py-3">{row.mae.toFixed(3)}</td>
-                  <td className="px-4 py-3 font-medium">
+                  <td className="px-4 py-3 text-center tabular-nums">
+                    {row.mae.toFixed(3)}
+                  </td>
+                  <td className="px-4 py-3 text-center font-medium tabular-nums">
                     {row.rmse.toFixed(3)}
                   </td>
-                  <td className="px-4 py-3">{row.mape.toFixed(2)}%</td>
-                  <td className="px-4 py-3 font-medium">
+                  <td className="px-4 py-3 text-center tabular-nums">
+                    {row.mape.toFixed(2)}%
+                  </td>
+                  <td className="px-4 py-3 text-center font-medium tabular-nums">
                     {row.r2.toFixed(4)}
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-3 text-center">
                     {row.isActive ? (
                       <Badge variant="default" className="gap-1">
                         <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
@@ -299,20 +304,19 @@ export function ModelsManager({ canTrain, canActivate }: ModelsManagerProps) {
                     )}
                   </td>
                   {canActivate ? (
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-4 py-3 text-center">
                       {!row.isActive ? (
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
+                        <IconActionButton
+                          label={`Aktifkan model ${row.versionTag}`}
+                          tone="primary"
                           disabled={activatingId === row.id}
                           onClick={() => void handleActivate(row.id)}
                         >
-                          {activatingId === row.id
-                            ? "Mengaktifkan..."
-                            : "Aktifkan"}
-                        </Button>
-                      ) : null}
+                          <Power className="h-3.5 w-3.5" aria-hidden="true" />
+                        </IconActionButton>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">—</span>
+                      )}
                     </td>
                   ) : null}
                 </tr>

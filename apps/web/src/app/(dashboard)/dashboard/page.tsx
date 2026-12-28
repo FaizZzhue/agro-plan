@@ -15,6 +15,7 @@ export default async function DashboardOverviewPage({
   return (
     <DashboardOverview
       userName={user.name}
+      userRole={user.role}
       roleLabel={ROLE_LABELS[user.role]}
       forbiddenNotice={params.error === "forbidden"}
     />

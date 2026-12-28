@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Sparkles, TrendingUp } from "lucide-react";
+import { Eye, Sparkles, TrendingUp } from "lucide-react";
 import {
   Bar,
   BarChart,
@@ -22,6 +22,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { IconActionButton } from "@/components/ui/icon-action-button";
 import { Input } from "@/components/ui/input";
 
 type BlockOption = {
@@ -408,17 +409,17 @@ export function ForecastsManager() {
         </div>
       ) : null}
 
-      <div className="overflow-x-auto rounded-lg border border-border bg-card">
-        <table className="w-full text-left text-sm">
+      <div className="overflow-x-auto rounded-2xl border border-border bg-card">
+        <table className="w-full text-center text-sm">
           <thead className="border-b border-border bg-muted/50 text-xs text-muted-foreground">
             <tr>
-              <th className="px-4 py-3 font-medium">Blok</th>
-              <th className="px-4 py-3 font-medium">Periode</th>
-              <th className="px-4 py-3 font-medium">Prediksi TBS</th>
-              <th className="px-4 py-3 font-medium">Rentang 80%</th>
-              <th className="px-4 py-3 font-medium">Pemanen / Truk</th>
-              <th className="px-4 py-3 font-medium">Model</th>
-              <th className="px-4 py-3 font-medium text-right">Detail</th>
+              <th className="px-4 py-3 text-center font-medium">Blok</th>
+              <th className="px-4 py-3 text-center font-medium">Periode</th>
+              <th className="px-4 py-3 text-center font-medium">Prediksi TBS</th>
+              <th className="px-4 py-3 text-center font-medium">Rentang 80%</th>
+              <th className="px-4 py-3 text-center font-medium">Pemanen / Truk</th>
+              <th className="px-4 py-3 text-center font-medium">Model</th>
+              <th className="px-4 py-3 text-center font-medium">Aksi</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -442,35 +443,36 @@ export function ForecastsManager() {
               </tr>
             ) : (
               history.map((row) => (
-                <tr key={row.id}>
-                  <td className="px-4 py-3 font-medium">{row.block.code}</td>
-                  <td className="px-4 py-3">
+                <tr key={row.id} className="hover:bg-muted/20">
+                  <td className="px-4 py-3 text-center font-medium">
+                    {row.block.code}
+                  </td>
+                  <td className="px-4 py-3 text-center">
                     {row.targetYear}-{String(row.targetMonth).padStart(2, "0")}
                   </td>
-                  <td className="px-4 py-3 font-medium">
+                  <td className="px-4 py-3 text-center font-medium tabular-nums">
                     {row.predictedTbsTon.toFixed(2)} ton
                   </td>
-                  <td className="px-4 py-3 text-muted-foreground">
+                  <td className="px-4 py-3 text-center text-muted-foreground tabular-nums">
                     {row.lowerBoundTon?.toFixed(1) ?? "-"}–
                     {row.upperBoundTon?.toFixed(1) ?? "-"}
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-3 text-center tabular-nums">
                     {row.requiredHarvesters} HK / {row.requiredTrucks} truk
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-3 text-center">
                     <Badge variant="outline">
                       {row.modelVersion.versionTag}
                     </Badge>
                   </td>
-                  <td className="px-4 py-3 text-right">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant={selected?.id === row.id ? "default" : "outline"}
+                  <td className="px-4 py-3 text-center">
+                    <IconActionButton
+                      label={`Lihat penjelasan SHAP ${row.block.code}`}
+                      tone={selected?.id === row.id ? "primary" : "default"}
                       onClick={() => setSelected(row)}
                     >
-                      Lihat SHAP
-                    </Button>
+                      <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                    </IconActionButton>
                   </td>
                 </tr>
               ))

@@ -414,17 +414,17 @@ export function ProductionManager({ canWrite }: ProductionManagerProps) {
         </Card>
       ) : null}
 
-      <div className="overflow-x-auto rounded-lg border border-border bg-card">
-        <table className="w-full text-left text-sm">
+      <div className="overflow-x-auto rounded-2xl border border-border bg-card">
+        <table className="w-full text-center text-sm">
           <thead className="border-b border-border bg-muted/50 text-xs text-muted-foreground">
             <tr>
-              <th className="px-4 py-3 font-medium">Blok</th>
-              <th className="px-4 py-3 font-medium">Periode</th>
-              <th className="px-4 py-3 font-medium">Luas (ha)</th>
-              <th className="px-4 py-3 font-medium">TBS (ton)</th>
-              <th className="px-4 py-3 font-medium">Ton/Ha</th>
-              <th className="px-4 py-3 font-medium">Sumber</th>
-              <th className="px-4 py-3 font-medium">Status Anomali</th>
+              <th className="px-4 py-3 text-center font-medium">Blok</th>
+              <th className="px-4 py-3 text-center font-medium">Periode</th>
+              <th className="px-4 py-3 text-center font-medium">Luas (ha)</th>
+              <th className="px-4 py-3 text-center font-medium">TBS (ton)</th>
+              <th className="px-4 py-3 text-center font-medium">Ton/Ha</th>
+              <th className="px-4 py-3 text-center font-medium">Sumber</th>
+              <th className="px-4 py-3 text-center font-medium">Status Anomali</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -448,20 +448,26 @@ export function ProductionManager({ canWrite }: ProductionManagerProps) {
               </tr>
             ) : (
               records.map((row) => (
-                <tr key={row.id}>
-                  <td className="px-4 py-3 font-medium">{row.block.code}</td>
-                  <td className="px-4 py-3">
+                <tr key={row.id} className="hover:bg-muted/20">
+                  <td className="px-4 py-3 text-center font-medium">
+                    {row.block.code}
+                  </td>
+                  <td className="px-4 py-3 text-center">
                     {row.year}-{String(row.month).padStart(2, "0")}
                   </td>
-                  <td className="px-4 py-3">{row.harvestAreaHa.toFixed(2)}</td>
-                  <td className="px-4 py-3">{row.tbsTon.toFixed(2)}</td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-3 text-center tabular-nums">
+                    {row.harvestAreaHa.toFixed(2)}
+                  </td>
+                  <td className="px-4 py-3 text-center tabular-nums">
+                    {row.tbsTon.toFixed(2)}
+                  </td>
+                  <td className="px-4 py-3 text-center tabular-nums">
                     {(row.tbsTon / Math.max(row.harvestAreaHa, 0.01)).toFixed(2)}
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-3 text-center">
                     <Badge variant="outline">{row.sourceType}</Badge>
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-3 text-center">
                     {row.anomalyFlag ? (
                       <Badge
                         variant={

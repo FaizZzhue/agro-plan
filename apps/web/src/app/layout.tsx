@@ -9,7 +9,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "AgroPlan — Smart Plantation Forecasting & Operational Planning",
+  title: "Agro Plan",
   description:
     "Sistem prediksi produksi TBS kelapa sawit, deteksi anomali, penjelasan SHAP non-teknis, dan perencanaan tenaga pemanen serta armada.",
 };

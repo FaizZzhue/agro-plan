@@ -1,19 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { PublicHero } from "@/components/layout/public-hero";
 import { CountUp } from "@/components/motion/count-up";
+import { ExpandingScenicStrip } from "@/components/public/cards/ExpandingScenicStrip";
+import { FloatingMosaicGallery } from "@/components/public/cards/FloatingMosaicGallery";
+import { IsometricAxisDeck } from "@/components/public/cards/IsometricAxisDeck";
+import { LayeredFolderDeck } from "@/components/public/cards/LayeredFolderDeck";
+import { TiltedStepCards } from "@/components/public/cards/TiltedStepCards";
 import { CALIBRATED_DATA_FOOTNOTE, COMPANY_PROFILE } from "@/constants/company";
-import { FIELD_ARTICLES } from "@/constants/informasi";
-import { HERO_SUPPLY_SAMPLE, MODEL_EVALUATION_SAMPLE, SHAP_OPERATIONAL_SAMPLE, TBS_QUALITY_STANDARDS, VALUE_CHAIN_STAGES } from "@/constants/operations";
-import { DUAL_TRACK_PARTNERSHIP, SUSTAINABILITY_PRACTICES } from "@/constants/sustainability";
+import { HERO_SUPPLY_SAMPLE, MODEL_EVALUATION_SAMPLE, SHAP_OPERATIONAL_SAMPLE } from "@/constants/operations";
+import { ISOMETRIC_WORKFLOW_STEPS, LAYERED_FOLDER_ITEMS, MOSAIC_GALLERY_ITEMS, SCENIC_ZONES, TILTED_QUALITY_STEPS } from "@/constants/public-cards-data";
 import { AgroplanDarkShowcase } from "@/containers/home/agroplan-dark-showcase";
 import { AreaAngledSection } from "@/containers/home/area-angled-section";
-import { TbsQualityBento } from "@/containers/home/tbs-quality-bento";
-import { WartaQuicklinksSection } from "@/containers/home/warta-quicklinks-section";
-import { DualTrackCards } from "@/containers/keberlanjutan/dual-track-cards";
-import { SustainabilityTabs } from "@/containers/keberlanjutan/sustainability-tabs";
-import { ValueChainExplorer } from "@/containers/operasional/value-chain-explorer";
 
 export const metadata: Metadata = {
   title: { absolute: "PT Bumi Sawit Mandiri" },
@@ -45,57 +43,32 @@ export default function HomePage() {
         }
       >
         <div className="flex flex-wrap items-center gap-3">
-          <Link href="/kemitraan" className="inline-flex items-center gap-2 rounded-full bg-[#c5e87d] px-6 py-3 text-sm font-semibold text-[#132a1e] hover:bg-[#d5f098]"><span>Skema Kemitraan</span><ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
-          <Link href="/operasional" className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm hover:bg-white/20"><span>Profil Operasional</span></Link>
+          <Link href="/kemitraan" className="inline-flex items-center justify-center rounded-full bg-[#c5e87d] px-6 py-3 text-sm font-semibold text-[#132a1e] hover:bg-[#d5f098]">Skema Kemitraan</Link>
+          <Link href="/operasional" className="inline-flex items-center justify-center rounded-full border border-white/30 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm hover:bg-white/20">Profil Operasional</Link>
         </div>
       </PublicHero>
 
       <AreaAngledSection />
 
-      <section className="border-y border-border bg-white py-10 sm:py-12 lg:py-14">
-        <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
-          <div className="mb-7 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-            <div className="max-w-2xl">
-              <h2 className="font-display text-[clamp(1.7rem,3vw,2.5rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-[#132a1e]">Rantai nilai terukur dari pemeliharaan kebun hingga PKS mitra</h2>
-              <p className="mt-2 text-sm leading-[1.65] text-[#4a6157] sm:text-base">Pilih tahapan untuk meninjau parameter dipantau, divisi penanggung jawab, dan keluarannya.</p>
-            </div>
-            <Link href="/operasional" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#132a1e] hover:text-[#1e4d36]"><span>Detail Operasional</span><ArrowUpRight className="h-4 w-4" aria-hidden="true" /></Link>
-          </div>
-          <ValueChainExplorer stages={VALUE_CHAIN_STAGES} />
-        </div>
-      </section>
+      <ExpandingScenicStrip zones={SCENIC_ZONES} />
 
-      <TbsQualityBento items={TBS_QUALITY_STANDARDS} />
+      <IsometricAxisDeck steps={ISOMETRIC_WORKFLOW_STEPS} />
 
-      <section className="border-y border-border bg-white py-10 sm:py-12 lg:py-14">
-        <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
-          <div className="mb-7 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-            <div className="max-w-2xl">
-              <h2 className="font-display text-[clamp(1.7rem,3vw,2.5rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-[#132a1e]">Dual-track kemitraan: Plasma Terstruktur & Swadaya</h2>
-              <p className="mt-2 text-sm leading-[1.65] text-[#4a6157] sm:text-base">Pendampingan Best Management Practices (BMP), registrasi kode blok, serta transisi replanting.</p>
-            </div>
-            <Link href="/keberlanjutan" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#132a1e] hover:text-[#1e4d36]"><span>Halaman Keberlanjutan</span><ArrowUpRight className="h-4 w-4" aria-hidden="true" /></Link>
-          </div>
-          <DualTrackCards plasma={DUAL_TRACK_PARTNERSHIP.plasma} swadaya={DUAL_TRACK_PARTNERSHIP.swadaya} />
-        </div>
-      </section>
+      <TiltedStepCards items={TILTED_QUALITY_STEPS} />
 
-      <AgroplanDarkShowcase models={MODEL_EVALUATION_SAMPLE} shapData={SHAP_OPERATIONAL_SAMPLE} blockCode={HERO_SUPPLY_SAMPLE.blockCode} period={HERO_SUPPLY_SAMPLE.period} baseValueTon={HERO_SUPPLY_SAMPLE.baseValueTon} predictedTon={HERO_SUPPLY_SAMPLE.predictedTon} footnote={CALIBRATED_DATA_FOOTNOTE} />
+      <AgroplanDarkShowcase
+        models={MODEL_EVALUATION_SAMPLE}
+        shapData={SHAP_OPERATIONAL_SAMPLE}
+        blockCode={HERO_SUPPLY_SAMPLE.blockCode}
+        period={HERO_SUPPLY_SAMPLE.period}
+        baseValueTon={HERO_SUPPLY_SAMPLE.baseValueTon}
+        predictedTon={HERO_SUPPLY_SAMPLE.predictedTon}
+        footnote={CALIBRATED_DATA_FOOTNOTE}
+      />
 
-      <section className="border-y border-border bg-white py-10 sm:py-12 lg:py-14">
-        <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
-          <div className="mb-7 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-            <div className="max-w-2xl">
-              <h2 className="font-display text-[clamp(1.7rem,3vw,2.5rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-[#132a1e]">Praktik agronomi & keberlanjutan di lapangan</h2>
-              <p className="mt-2 text-sm leading-[1.65] text-[#4a6157] sm:text-base">Disiplin lingkungan dan efisiensi sumber daya yang diterapkan konsisten lintas afdeling.</p>
-            </div>
-            <Link href="/keberlanjutan" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#132a1e] hover:text-[#1e4d36]"><span>Selengkapnya</span><ArrowUpRight className="h-4 w-4" aria-hidden="true" /></Link>
-          </div>
-          <SustainabilityTabs practices={SUSTAINABILITY_PRACTICES} />
-        </div>
-      </section>
+      <FloatingMosaicGallery photos={MOSAIC_GALLERY_ITEMS} />
 
-      <WartaQuicklinksSection articles={FIELD_ARTICLES} />
+      <LayeredFolderDeck sheets={LAYERED_FOLDER_ITEMS} />
     </div>
   );
 }

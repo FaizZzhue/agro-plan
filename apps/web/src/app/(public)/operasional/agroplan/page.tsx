@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { ModelComparisonChart } from "@/components/charts/model-comparison-chart";
 import { PublicHero } from "@/components/layout/public-hero";
 import { SpotlightCard } from "@/components/motion/spotlight-card";
@@ -54,7 +53,7 @@ export default function AnalitikAgroplanPage() {
               <h2 className="font-display text-[clamp(1.65rem,2.6vw,2.25rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-[#132a1e]">Kontrol mutu data & peta jalan tahap berikutnya</h2>
               <p className="mt-2 text-sm leading-[1.65] text-[#4a6157]">Validasi aktif dan rencana perluasan pencatatan harian (jembatan timbang digital, log waktu kerja pemanen, dan pemantauan restan TPH).</p>
             </div>
-            <Link href="/kemitraan" className="inline-flex w-fit items-center gap-2 rounded-full bg-[#132a1e] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1e4d36]"><span>Diskusikan Kebutuhan PKS</span><ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+            <Link href="/kemitraan" className="inline-flex w-fit items-center justify-center rounded-full bg-[#132a1e] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1e4d36]">Diskusikan Kebutuhan PKS</Link>
           </div>
           <RoadmapCarousel items={QUALITY_NEXT_STAGES} />
         </div>

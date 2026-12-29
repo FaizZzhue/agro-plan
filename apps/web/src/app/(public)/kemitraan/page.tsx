@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import { PartnershipForm } from "@/components/forms/partnership-form";
 import { PublicHero } from "@/components/layout/public-hero";
 import { COMPANY_PROFILE, SEGMENTED_CONTACTS } from "@/constants/company";
@@ -31,8 +30,8 @@ export default function KemitraanPage() {
             <p className="mt-2 text-sm leading-[1.65] text-[#4a6157] sm:text-base">Didukung transparansi proyeksi bulanan, pencatatan teraudit, dan komunikasi satu pintu.</p>
           </div>
           <div className="flex flex-wrap gap-4 text-sm font-semibold text-[#132a1e]">
-            <Link href="/kemitraan/dokumen" className="inline-flex items-center gap-1 hover:text-[#1e4d36]"><span>Pusat Dokumen</span><ArrowUpRight className="h-4 w-4" aria-hidden="true" /></Link>
-            <Link href="/kemitraan/warta" className="inline-flex items-center gap-1 hover:text-[#1e4d36]"><span>Warta Lapangan</span><ArrowUpRight className="h-4 w-4" aria-hidden="true" /></Link>
+            <Link href="/kemitraan/dokumen" className="inline-flex items-center hover:text-[#1e4d36]">Pusat Dokumen</Link>
+            <Link href="/kemitraan/warta" className="inline-flex items-center hover:text-[#1e4d36]">Warta Lapangan</Link>
           </div>
         </div>
         <PartnershipSchemesBento schemes={PARTNERSHIP_SCHEMES} />

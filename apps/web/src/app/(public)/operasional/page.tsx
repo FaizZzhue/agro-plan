@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import { PublicHero } from "@/components/layout/public-hero";
 import { COMPANY_PROFILE } from "@/constants/company";
 import { VALUE_CHAIN_STAGES } from "@/constants/operations";
@@ -38,18 +37,12 @@ export default function OperasionalPage() {
 
         <div className="mt-10 grid gap-5 md:grid-cols-2">
           <Link href="/operasional/agroplan" className="group flex flex-col justify-between rounded-3xl bg-[#132a1e] p-7 text-white transition-transform hover:-translate-y-0.5 sm:p-8">
-            <div className="flex items-start justify-between gap-4">
-              <h3 className="font-display text-2xl font-semibold tracking-[-0.02em]">Kinerja & AgroPlan</h3>
-              <ArrowUpRight className="h-5 w-5 shrink-0 text-[#c5e87d]" aria-hidden="true" />
-            </div>
+            <h3 className="font-display text-2xl font-semibold tracking-[-0.02em]">Kinerja & AgroPlan</h3>
             <p className="mt-3 text-sm leading-[1.65] text-[#cde3da]">Pelajari evaluasi komparatif XGBoost vs Random Forest, grafik diverging SHAP blok AFD1-B01, serta peta jalan jembatan timbang dan log kerja pemanen.</p>
           </Link>
 
           <Link href="/operasional/mutu-tbs" className="group flex flex-col justify-between rounded-3xl bg-[#c5e87d] p-7 text-[#132a1e] transition-transform hover:-translate-y-0.5 sm:p-8">
-            <div className="flex items-start justify-between gap-4">
-              <h3 className="font-display text-2xl font-semibold tracking-[-0.02em]">Standar Mutu TBS</h3>
-              <ArrowUpRight className="h-5 w-5 shrink-0" aria-hidden="true" />
-            </div>
+            <h3 className="font-display text-2xl font-semibold tracking-[-0.02em]">Standar Mutu TBS</h3>
             <p className="mt-3 text-sm leading-[1.65] text-[#1f4030]">Tinjau matriks kriteria kematangan buah, pengutipan brondolan bersih, disiplin waktu angkut untuk menahan ALB/FFA, pemantauan BJR, dan audit data.</p>
           </Link>
         </div>

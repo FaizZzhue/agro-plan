@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import type { Role } from "@prisma/client";
-import { Activity, ChevronRight, CloudRain, Cpu, FileSpreadsheet, ShieldCheck, TrendingUp, Truck } from "lucide-react";
+import { Activity, CloudRain, Cpu, FileSpreadsheet, ShieldCheck, TrendingUp, Truck } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { DashboardMapCard } from "@/features/dashboard/dashboard-map-card";
 import type { DashboardData } from "@/features/dashboard/types";
@@ -21,9 +21,8 @@ function MetricLinkCard({ icon, iconBg, label, value, subtext, href, linkLabel }
         <p className="text-lg font-semibold text-primary tabular-nums">{value}</p>
         <p className="text-[11px] text-muted-foreground">{subtext}</p>
       </CardContent>
-      <Link href={href} className="flex items-center justify-between border-t border-border px-4 py-2.5 text-xs font-medium text-foreground transition-colors hover:bg-secondary/50">
-        <span>{linkLabel}</span>
-        <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+      <Link href={href} className="flex items-center justify-center border-t border-border px-4 py-2.5 text-xs font-medium text-foreground transition-colors hover:bg-secondary/50">
+        {linkLabel}
       </Link>
     </Card>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronRight, Users } from "lucide-react";
+import { Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ROLE_WORKSPACES } from "@/features/dashboard/types";
@@ -17,8 +17,8 @@ export function RbacWorkspaceCard({ roleUserCounts }: { roleUserCounts?: Record<
           </CardTitle>
           <p className="mt-0.5 text-xs text-muted-foreground">Setiap peran hanya menerima halaman &amp; fitur sesuai tugas operasionalnya di kebun.</p>
         </div>
-        <Link href="/users" className="inline-flex h-8 items-center gap-1 rounded-lg border border-border px-3 text-xs font-medium text-foreground hover:bg-secondary">
-          <span>Kelola Pengguna</span><ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+        <Link href="/users" className="inline-flex h-8 items-center justify-center rounded-lg border border-border px-3 text-xs font-medium text-foreground hover:bg-secondary">
+          Kelola Pengguna
         </Link>
       </CardHeader>
       <CardContent className="grid gap-3 md:grid-cols-3">
@@ -34,8 +34,8 @@ export function RbacWorkspaceCard({ roleUserCounts }: { roleUserCounts?: Record<
                 {item.modules.map((mod) => <Badge key={mod} variant="outline" className="bg-card text-[10px] font-normal">{mod}</Badge>)}
               </div>
             </div>
-            <Link href={item.primaryHref} className="mt-3 inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline">
-              <span>Buka Modul Utama</span><ChevronRight className="h-3 w-3" aria-hidden="true" />
+            <Link href={item.primaryHref} className="mt-3 inline-flex items-center text-[11px] font-medium text-primary hover:underline">
+              Buka Modul Utama
             </Link>
           </div>
         ))}

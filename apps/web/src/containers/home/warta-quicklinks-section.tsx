@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, FileText, ShieldAlert } from "lucide-react";
+import { FileText, ShieldAlert } from "lucide-react";
 import type { FieldArticle } from "@/types/public";
 
 type WartaQuicklinksProps = { articles: readonly FieldArticle[] };
@@ -11,8 +11,8 @@ export function WartaQuicklinksSection({ articles }: WartaQuicklinksProps) {
         <div className="rounded-3xl bg-white p-6 sm:p-7 lg:col-span-8">
           <div className="flex items-baseline justify-between gap-4 border-b border-border pb-4">
             <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-[#132a1e]">Warta & Catatan Lapangan</h2>
-            <Link href="/kemitraan/warta" className="inline-flex items-center gap-1 text-xs font-semibold text-[#1e4d36] hover:text-[#132a1e]">
-              <span>Baca Semua</span><ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <Link href="/kemitraan/warta" className="inline-flex items-center text-xs font-semibold text-[#1e4d36] hover:text-[#132a1e]">
+              Baca Semua
             </Link>
           </div>
           <div className="divide-y divide-border">
@@ -32,7 +32,7 @@ export function WartaQuicklinksSection({ articles }: WartaQuicklinksProps) {
             <div className="mt-5">
               <h3 className="font-display text-xl font-semibold tracking-[-0.02em]">Pusat Dokumen</h3>
               <p className="mt-1.5 text-sm leading-[1.6] text-[#284737]">Telusuri ringkasan pedoman mutu, prinsip etika data, dan templat contoh pencatatan CSV.</p>
-              <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold"><span>Buka Pusat Dokumen</span><ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" /></span>
+              <span className="mt-4 inline-flex items-center text-xs font-semibold">Buka Pusat Dokumen</span>
             </div>
           </Link>
           <Link href="/keberlanjutan" className="group flex flex-1 flex-col justify-between rounded-3xl bg-[#132a1e] p-6 text-white transition-transform hover:-translate-y-0.5">
@@ -40,7 +40,7 @@ export function WartaQuicklinksSection({ articles }: WartaQuicklinksProps) {
             <div className="mt-5">
               <h3 className="font-display text-xl font-semibold tracking-[-0.02em]">Kanal Pengaduan & Klarifikasi</h3>
               <p className="mt-1.5 text-sm leading-[1.6] text-[#cde3da]">Sampaikan laporan kendala operasional, lingkungan, atau klarifikasi tata kelola secara langsung.</p>
-              <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#c5e87d]"><span>Ke Halaman Keberlanjutan</span><ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" /></span>
+              <span className="mt-4 inline-flex items-center text-xs font-semibold text-[#c5e87d]">Ke Halaman Keberlanjutan</span>
             </div>
           </Link>
         </div>

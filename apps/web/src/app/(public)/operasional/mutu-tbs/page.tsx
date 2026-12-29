@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { PublicHero } from "@/components/layout/public-hero";
 import { TBS_QUALITY_STANDARDS } from "@/constants/operations";
 import { QualityTable } from "@/containers/operasional/quality-table";
@@ -28,7 +27,7 @@ export default function MutuTbsPage() {
         </div>
         <QualityTable items={TBS_QUALITY_STANDARDS} />
         <div className="mt-8">
-          <Link href="/operasional/agroplan" className="inline-flex items-center gap-2 rounded-full bg-[#132a1e] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1e4d36]"><span>Lihat Kinerja & AgroPlan</span><ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+          <Link href="/operasional/agroplan" className="inline-flex items-center justify-center rounded-full bg-[#132a1e] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1e4d36]">Lihat Kinerja & AgroPlan</Link>
         </div>
       </section>
     </div>

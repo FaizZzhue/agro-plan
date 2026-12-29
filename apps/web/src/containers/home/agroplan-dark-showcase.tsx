@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { ShapDivergingChart } from "@/components/charts/shap-diverging-chart";
 import { SpotlightCard } from "@/components/motion/spotlight-card";
 import type { ModelMetricRow, ShapDatum } from "@/types/public";
@@ -32,8 +31,8 @@ export function AgroplanDarkShowcase({ models, shapData, blockCode, period, base
               ))}
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <Link href="/operasional/agroplan" className="inline-flex items-center gap-2 rounded-full bg-[#c5e87d] px-5 py-2.5 text-sm font-semibold text-[#132a1e] hover:bg-[#d5f098]">
-                <span>Lihat Evaluasi Lengkap</span><ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <Link href="/operasional/agroplan" className="inline-flex items-center justify-center rounded-full bg-[#c5e87d] px-5 py-2.5 text-sm font-semibold text-[#132a1e] hover:bg-[#d5f098]">
+                Lihat Evaluasi Lengkap
               </Link>
               <span className="text-[11px] text-[#a8c8bb]">{footnote}</span>
             </div>

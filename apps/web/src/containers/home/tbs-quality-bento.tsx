@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import { ClipReveal } from "@/components/motion/clip-reveal";
 import type { TbsQualityItem } from "@/types/public";
 
@@ -14,8 +13,8 @@ export function TbsQualityBento({ items }: TbsQualityBentoProps) {
           <h2 className="font-display text-[clamp(1.7rem,3vw,2.5rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-[#132a1e]">Spesifikasi & standar mutu Tandan Buah Segar (TBS)</h2>
           <p className="mt-2 text-sm leading-[1.65] text-[#4a6157] sm:text-base">Parameter operasional yang dijaga dari TPH hingga pengiriman guna menahan kenaikan ALB/FFA dan menjaga kestabilan pasokan.</p>
         </div>
-        <Link href="/operasional/mutu-tbs" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#132a1e] hover:text-[#1e4d36]">
-          <span>Tabel Standar Mutu</span><ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+        <Link href="/operasional/mutu-tbs" className="inline-flex items-center text-sm font-semibold text-[#132a1e] hover:text-[#1e4d36]">
+          Tabel Standar Mutu
         </Link>
       </div>
 

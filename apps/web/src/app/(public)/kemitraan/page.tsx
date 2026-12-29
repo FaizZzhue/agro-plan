@@ -2,16 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PartnershipForm } from "@/components/forms/partnership-form";
 import { PublicHero } from "@/components/layout/public-hero";
+import { ElasticLedgerList } from "@/components/public/cards/ElasticLedgerList";
 import { FannedTrioDeck } from "@/components/public/cards/FannedTrioDeck";
-import { COMPANY_PROFILE, SEGMENTED_CONTACTS } from "@/constants/company";
+import { HingeFoldCard } from "@/components/public/cards/HingeFoldCard";
+import { COMPANY_PROFILE } from "@/constants/company";
 import { PARTNER_FAQ_ITEMS } from "@/constants/informasi";
+import { ELASTIC_LEDGER_COMMITMENTS, HINGE_DIVISION_CONTACTS } from "@/constants/public-cards-original";
 import { FANNED_TRIO_SCHEMES } from "@/constants/public-cards-stage4";
 import { FaqAccordion } from "@/containers/informasi/faq-accordion";
-import { SegmentedContactList } from "@/containers/informasi/segmented-contact-list";
 
 export const metadata: Metadata = {
   title: { absolute: "Kemitraan" },
-  description: "Skema kemitraan pasokan TBS terjadwal, kolaborasi logistik, riset agronomi, FAQ calon mitra, serta kontak resmi PT Bumi Sawit Mandiri.",
+  description: "Skema kemitraan pasokan TBS terjadwal, standar layanan PKS mitra, FAQ calon mitra, serta kontak tersegmen PT Bumi Sawit Mandiri.",
 };
 
 export default function KemitraanPage() {
@@ -38,7 +40,17 @@ export default function KemitraanPage() {
         <FannedTrioDeck schemes={FANNED_TRIO_SCHEMES} />
       </section>
 
-      <section className="border-y border-border bg-white py-12 lg:py-14">
+      <section className="border-t border-border bg-white py-12 lg:py-14">
+        <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
+          <div className="mb-7 max-w-2xl">
+            <h2 className="font-display text-[clamp(1.65rem,2.6vw,2.25rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-[#132a1e]">Standar layanan &amp; komitmen kepada PKS mitra</h2>
+            <p className="mt-2 text-sm leading-[1.65] text-[#4a6157]">Arahkan kursor atau klik baris komitmen untuk membaca rincian pelaksanaan operasional kami.</p>
+          </div>
+          <ElasticLedgerList items={ELASTIC_LEDGER_COMMITMENTS} />
+        </div>
+      </section>
+
+      <section className="border-y border-border bg-[#f7f6f2] py-12 lg:py-14">
         <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
           <div className="grid gap-8 lg:grid-cols-12">
             <div className="lg:col-span-4">
@@ -53,7 +65,12 @@ export default function KemitraanPage() {
       <section id="formulir-kemitraan" className="mx-auto w-full max-w-[1440px] px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
         <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
           <div className="lg:col-span-5">
-            <SegmentedContactList contacts={SEGMENTED_CONTACTS} address={COMPANY_PROFILE.regionAddress} officeHours={COMPANY_PROFILE.contact.officeHours} note={COMPANY_PROFILE.contact.note} />
+            <HingeFoldCard
+              contacts={HINGE_DIVISION_CONTACTS}
+              address={COMPANY_PROFILE.regionAddress}
+              officeHours={COMPANY_PROFILE.contact.officeHours}
+              note={COMPANY_PROFILE.contact.note}
+            />
           </div>
           <div className="lg:col-span-7"><PartnershipForm /></div>
         </div>

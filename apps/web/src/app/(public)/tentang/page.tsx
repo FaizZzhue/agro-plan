@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { PublicHero } from "@/components/layout/public-hero";
-import { FadeContent } from "@/components/motion/fade-content";
 import { CurvedArcFan } from "@/components/public/cards/CurvedArcFan";
 import { EditorialCreamDeck } from "@/components/public/cards/EditorialCreamDeck";
+import { LouverBlindCard } from "@/components/public/cards/LouverBlindCard";
 import { OverlappingEmeraldTrio } from "@/components/public/cards/OverlappingEmeraldTrio";
 import { LogoPhilosophyInteractive } from "@/components/public/LogoPhilosophyInteractive";
-import { COMPANY_MISSIONS, COMPANY_PROFILE } from "@/constants/company";
+import { COMPANY_PROFILE } from "@/constants/company";
+import { LOUVER_VISION_SLATS } from "@/constants/public-cards-original";
 import { ARC_PRINCIPLES, CREAM_MILESTONES, EMERALD_DIVISIONS } from "@/constants/public-cards-stage2";
 
 export const metadata: Metadata = {
@@ -29,19 +30,10 @@ export default function TentangPage() {
           <div className="lg:sticky lg:top-24 lg:col-span-4 lg:self-start">
             <h2 className="font-display text-[clamp(1.7rem,2.8vw,2.4rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-[#132a1e]">Profil, visi, dan misi korporasi</h2>
             <p className="mt-3 text-sm leading-[1.65] text-[#4a6157]">{COMPANY_PROFILE.regionAddress}</p>
+            <p className="mt-3 text-xs leading-[1.6] text-[#4a6157]">Klik bilah visi dan misi untuk membaca penerapan operasional di seluruh afdeling.</p>
           </div>
-          <div className="space-y-6 lg:col-span-8">
-            <FadeContent className="rounded-3xl bg-white p-6 sm:p-8">
-              <p className="text-xs font-semibold text-[#1e4d36]">Visi Perusahaan</p>
-              <p className="mt-2.5 font-display text-xl font-semibold leading-snug tracking-[-0.02em] text-[#132a1e] sm:text-2xl">Menjadi mitra perkebunan kelapa sawit yang tepercaya melalui pasokan TBS yang terencana, transparan, dan berkelanjutan.</p>
-              <p className="mt-4 text-sm leading-[1.65] text-[#4a6157] sm:text-base">Kami memadukan pengalaman pengawasan lapangan dengan sistem perencanaan digital internal AgroPlan agar setiap komitmen volume ke PKS mitra didukung data yang dapat diverifikasi.</p>
-            </FadeContent>
-            <FadeContent delay={0.08} className="rounded-3xl bg-white p-6 sm:p-8">
-              <p className="text-xs font-semibold text-[#1e4d36]">Misi Operasional</p>
-              <ul className="mt-4 divide-y divide-border">
-                {COMPANY_MISSIONS.map((mission) => <li key={mission} className="py-3.5 text-sm leading-[1.65] text-[#132a1e] sm:text-base">{mission}</li>)}
-              </ul>
-            </FadeContent>
+          <div className="lg:col-span-8">
+            <LouverBlindCard slats={LOUVER_VISION_SLATS} />
           </div>
         </div>
       </section>

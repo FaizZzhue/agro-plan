@@ -3,11 +3,12 @@ import { Mail } from "lucide-react";
 import { GrievanceForm } from "@/components/forms/grievance-form";
 import { PublicHero } from "@/components/layout/public-hero";
 import { EditorialRibbonStrip } from "@/components/public/cards/EditorialRibbonStrip";
+import { InspectionLensCard } from "@/components/public/cards/InspectionLensCard";
 import { PinnedFloatCards } from "@/components/public/cards/PinnedFloatCards";
+import { StickyCurtainStack } from "@/components/public/cards/StickyCurtainStack";
 import { COMPANY_PROFILE } from "@/constants/company";
+import { STICKY_CURTAIN_TRACKS } from "@/constants/public-cards-original";
 import { PINNED_TRACE_CARDS, RIBBON_RITUALS } from "@/constants/public-cards-stage4";
-import { DUAL_TRACK_PARTNERSHIP } from "@/constants/sustainability";
-import { DualTrackCards } from "@/containers/keberlanjutan/dual-track-cards";
 
 export const metadata: Metadata = {
   title: { absolute: "Keberlanjutan" },
@@ -24,7 +25,7 @@ export default function KeberlanjutanPage() {
         subtitle={`Bagi ${COMPANY_PROFILE.name}, keberlanjutan diwujudkan melalui kebijakan tanpa bakar, pendampingan petani mitra, ketertelusuran blok, dan mekanisme pengaduan terbuka.`}
       />
 
-      <section className="overflow-x-clip mx-auto w-full max-w-[1440px] px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
+      <section className="mx-auto w-full max-w-[1440px] overflow-x-clip px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
         <div className="rounded-3xl bg-white p-6 sm:p-8 lg:p-10">
           <div className="mb-7 max-w-2xl">
             <h2 className="font-display text-[clamp(1.65rem,2.8vw,2.35rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-[#132a1e]">Disiplin lapangan harian &amp; tanggung jawab lingkungan</h2>
@@ -34,13 +35,21 @@ export default function KeberlanjutanPage() {
         </div>
       </section>
 
+      <section className="mx-auto w-full max-w-[1440px] px-4 pb-12 sm:px-6 lg:px-8 lg:pb-14">
+        <div className="mb-7 max-w-2xl">
+          <h2 className="font-display text-[clamp(1.65rem,2.8vw,2.35rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-[#132a1e]">Pencatatan konvensional vs operasional terencana</h2>
+          <p className="mt-2 text-sm leading-[1.65] text-[#4a6157]">Geser lensa inspeksi atau gunakan kontrol keyboard untuk membandingkan alur kerja lama dan disiplin data AgroPlan.</p>
+        </div>
+        <InspectionLensCard />
+      </section>
+
       <section className="border-y border-border bg-white py-12 lg:py-14">
         <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
           <div className="mb-7 max-w-2xl">
-            <h2 className="font-display text-[clamp(1.65rem,2.8vw,2.35rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-[#132a1e]">Kemitraan Plasma &amp; Swadaya</h2>
-            <p className="mt-2 text-sm leading-[1.65] text-[#4a6157]">Pendampingan Best Management Practices (BMP), kode blok ketertelusuran, dan transisi replanting.</p>
+            <h2 className="font-display text-[clamp(1.65rem,2.8vw,2.35rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-[#132a1e]">Kemitraan Plasma, Swadaya &amp; transisi replanting</h2>
+            <p className="mt-2 text-sm leading-[1.65] text-[#4a6157]">Gulir ke bawah untuk menelusuri tiga jalur pendampingan petani mitra dan keberlanjutan kebun.</p>
           </div>
-          <DualTrackCards plasma={DUAL_TRACK_PARTNERSHIP.plasma} swadaya={DUAL_TRACK_PARTNERSHIP.swadaya} />
+          <StickyCurtainStack panels={STICKY_CURTAIN_TRACKS} />
         </div>
       </section>
 

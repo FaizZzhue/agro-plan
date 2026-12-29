@@ -1,21 +1,10 @@
 # AgroPlan — Smart Plantation Production Forecasting & Operational Planning System
 
-> **IT Competition 2026 — Cabang Web Development (Subtema: Pertanian dan Ketahanan Pangan)**  
-> **Tim Dak Lemak Eror:** Achmad Faiz Yudha Ramadhan (`2428240113`) & Wasilah Maulia (`2327240119`)
-
-## Tautan Evaluasi & Demo
-
-- **Live Demo URL (Vercel):** `[TBD — diisi setelah deploy produksi]`
-- **ML Engine Health Endpoint (Railway/Render):** `[TBD — diisi setelah deploy produksi]`
-- **Video Demo YouTube (Cadangan):** `[TBD — tautan video demo end-to-end]`
-
----
-
 ## Ringkasan Masalah & Solusi
 
 Pengelolaan perkebunan kelapa sawit skala blok/afdeling kerap terkendala oleh tiga tantangan: (1) kesalahan pencatatan produksi bulanan yang merusak analisis, (2) prediksi hasil panen Tandan Buah Segar (TBS) yang masih manual tanpa penjelasan faktor penyebab, serta (3) kesenjangan antara angka prediksi panen dengan perencanaan jumlah tenaga pemanen (HK) dan armada truk angkut.
 
-**AgroPlan** menyatukan seluruh siklus tersebut dalam satu platform web berbasis **RBAC 4 peran**:
+**AgroPlan** menyatukan seluruh siklus tersebut dalam satu platform web berbasis **RBAC 3 peran**:
 1. **Master Blok & Input Produksi Fleksibel:** Input manual dan unggah CSV dengan validasi Zod baris-per-baris serta penyimpanan kolom tambahan dinamis ke `extraFeatures` (`JSONB`).
 2. **Deteksi Anomali Hibrida (*Rule-based* + *Isolation Forest*):** Menandai anomali pencatatan dengan alasan Bahasa Indonesia untuk ditinjau manusia (`CONFIRMED_VALID` / `REJECTED` + koreksi tonase) tanpa menghapus data secara otomatis.
 3. **Pelatihan & Komparasi Model (`Random Forest` vs `XGBoost`):** Pembagian *train/test* kronologis penuh per bulan (*period-level split*, bebas *data leakage*) dengan metrik `MAE`, `RMSE`, `MAPE`, dan `R²`.
@@ -53,16 +42,15 @@ AgroPlan/
 
 ---
 
-## Akun Demo (RBAC 4 Peran)
+## Akun Demo (RBAC 3 Peran)
 
 Dibuat secara idempoten melalui `pnpm --dir apps/web exec prisma db seed` (kata sandi default `AgroPlan2026!`, dapat diubah melalui env `SEED_DEMO_PASSWORD`):
 
 | Peran | Email | Password Default | Hak Akses Utama |
 |---|---|---|---|
-| `ADMIN` | `admin@agroplan.local` | `AgroPlan2026!` | Kelola blok, input/CSV, review anomali, **latih & aktifkan model ML**, kelola parameter operasional |
-| `PENGELOLA` | `pengelola@agroplan.local` | `AgroPlan2026!` | Analitik eksekutif, aktifkan model, prediksi SHAP, kelola parameter pemanen & armada, review anomali |
-| `SUPERVISOR` | `supervisor@agroplan.local` | `AgroPlan2026!` | Tinjauan & resolusi anomali, prediksi TBS & SHAP, monitoring rencana operasional & produktivitas |
-| `PETUGAS_PENCATAT` | `petugas@agroplan.local` | `AgroPlan2026!` | Input produksi bulanan manual & unggah CSV fleksibel, pantau status validasi/anomali |
+| `ADMIN` *(Admin & Pengelola)* | `admin@agroplan.local` | `AgroPlan2026!` | Kontrol penuh: kelola pengguna, blok, input/CSV, review anomali, latih & aktifkan model ML, peta satelit, armada, dan log audit |
+| `SUPERVISOR` | `supervisor@agroplan.local` | `AgroPlan2026!` | Tinjauan & resolusi anomali, peta satelit, prediksi TBS & SHAP, produktivitas, evaluasi prediksi vs realisasi, rencana armada |
+| `PETUGAS_PENCATAT` | `petugas@agroplan.local` | `AgroPlan2026!` | Input produksi bulanan manual & unggah CSV fleksibel, lihat kode blok, pantau status validasi/anomali |
 
 ---
 

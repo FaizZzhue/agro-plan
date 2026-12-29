@@ -1,4 +1,11 @@
-import { PrismaClient, Role, AnomalySeverity, AnomalyStatus } from "@prisma/client";
+import {
+  PrismaClient,
+  Role,
+  AnomalySeverity,
+  AnomalyStatus,
+  WeighTicketStatus,
+  AttendanceStatus,
+} from "@prisma/client";
 import { hashPassword } from "../src/server/auth/password";
 
 const prisma = new PrismaClient();
@@ -11,11 +18,10 @@ const DEMO_USERS: readonly {
   name: string;
   role: Role;
 }[] = [
-  { email: "admin@agroplan.local", name: "Admin AgroPlan", role: "ADMIN" },
   {
-    email: "pengelola@agroplan.local",
-    name: "Pengelola Kebun",
-    role: "PENGELOLA",
+    email: "admin@agroplan.local",
+    name: "Admin & Pengelola Kebun",
+    role: "ADMIN",
   },
   {
     email: "supervisor@agroplan.local",
@@ -357,21 +363,324 @@ async function seedDefaultOperationalParam(adminId: string): Promise<void> {
   });
 }
 
+async function seedMasterOpsAndDailyLogs(
+  blockMap: Map<string, string>,
+  adminId: string,
+  supervisorId: string,
+  recorderId: string,
+): Promise<void> {
+  const harvesterSeeds = [
+    { employeeCode: "PMN-001", name: "Budi Santoso", afdeling: "Afdeling 1", phone: "0812-7001-0001" },
+    { employeeCode: "PMN-002", name: "Slamet Riyadi", afdeling: "Afdeling 1", phone: "0812-7001-0002" },
+    { employeeCode: "PMN-003", name: "Hendro Wijaya", afdeling: "Afdeling 2", phone: "0812-7001-0003" },
+    { employeeCode: "PMN-004", name: "Agus Pratama", afdeling: "Afdeling 2", phone: "0812-7001-0004" },
+    { employeeCode: "PMN-005", name: "Rizki Ramadhan", afdeling: "Afdeling 3", phone: "0812-7001-0005" },
+    { employeeCode: "PMN-006", name: "Dedi Kurniawan", afdeling: "Afdeling 3", phone: "0812-7001-0006" },
+  ];
+
+  const harvesterMap = new Map<string, string>();
+  for (const h of harvesterSeeds) {
+    const saved = await prisma.harvester.upsert({
+      where: { employeeCode: h.employeeCode },
+      update: { name: h.name, afdeling: h.afdeling, phone: h.phone, isActive: true },
+      create: { ...h, isActive: true },
+    });
+    harvesterMap.set(h.employeeCode, saved.id);
+  }
+
+  const truckSeeds = [
+    { plateNumber: "BM 8101 AP", driverName: "Joko Susilo", capacityTon: "8.00", standardTareKg: "3450.00" },
+    { plateNumber: "BM 8102 AP", driverName: "Wahyu Hidayat", capacityTon: "7.50", standardTareKg: "3300.00" },
+    { plateNumber: "BM 8103 AP", driverName: "Arif Rahman", capacityTon: "8.50", standardTareKg: "3600.00" },
+  ];
+
+  const truckMap = new Map<string, string>();
+  for (const t of truckSeeds) {
+    const saved = await prisma.truck.upsert({
+      where: { plateNumber: t.plateNumber },
+      update: {
+        driverName: t.driverName,
+        capacityTon: t.capacityTon,
+        standardTareKg: t.standardTareKg,
+        isActive: true,
+      },
+      create: { ...t, isActive: true },
+    });
+    truckMap.set(t.plateNumber, saved.id);
+  }
+
+  const existingTariff = await prisma.operationalTariff.findFirst({
+    where: { name: "Tarif Ilustratif Simulasi Kebun 2026" },
+  });
+  if (!existingTariff) {
+    await prisma.operationalTariff.create({
+      data: {
+        name: "Tarif Ilustratif Simulasi Kebun 2026",
+        dailyBasisKg: "1000.00",
+        baseDailyWageIdr: "145000.00",
+        excessBonusPerKgIdr: "160.00",
+        looseFruitBonusPerKgIdr: "350.00",
+        varianceAlertPct: "5.00",
+        tareDeviationAlertKg: "250.00",
+        isActive: true,
+        updatedById: adminId,
+      },
+    });
+  }
+
+  const now = new Date();
+  const daysAgo = (d: number, hour = 9) => {
+    const dt = new Date(now);
+    dt.setUTCDate(dt.getUTCDate() - d);
+    dt.setUTCHours(hour, 0, 0, 0);
+    return dt;
+  };
+
+  const b1 = blockMap.get("AFD1-B01");
+  const b2 = blockMap.get("AFD1-B02");
+  const b3 = blockMap.get("AFD2-B01");
+  const t1 = truckMap.get("BM 8101 AP");
+  const t2 = truckMap.get("BM 8102 AP");
+  const t3 = truckMap.get("BM 8103 AP");
+
+  if (b1 && b2 && b3 && t1 && t2 && t3) {
+    const ticketSeeds: Array<{
+      ticketNumber: string;
+      spbNumber: string;
+      blockId: string;
+      truckId: string;
+      daysBack: number;
+      brutoKg: string;
+      taraKg: string | null;
+      refaksiPct: string;
+      deductionKg: string | null;
+      nettoKg: string | null;
+      bunchCount: number;
+      bjrKg: string | null;
+      tphEstimateKg: string;
+      varianceKg: string | null;
+      variancePct: string | null;
+      restanKg: string;
+      millWaitMinutes: number | null;
+      status: WeighTicketStatus;
+      note?: string;
+    }> = [
+      {
+        ticketNumber: "WB-2026-001",
+        spbNumber: "SPB-001",
+        blockId: b1,
+        truckId: t1,
+        daysBack: 0,
+        brutoKg: "11200.00",
+        taraKg: null,
+        refaksiPct: "0.00",
+        deductionKg: null,
+        nettoKg: null,
+        bunchCount: 480,
+        bjrKg: null,
+        tphEstimateKg: "7700.00",
+        varianceKg: null,
+        variancePct: null,
+        restanKg: "0.00",
+        millWaitMinutes: null,
+        status: "MENUNGGU_TARA",
+      },
+      {
+        ticketNumber: "WB-2026-002",
+        spbNumber: "SPB-002",
+        blockId: b2,
+        truckId: t2,
+        daysBack: 0,
+        brutoKg: "10540.00",
+        taraKg: null,
+        refaksiPct: "0.00",
+        deductionKg: null,
+        nettoKg: null,
+        bunchCount: 455,
+        bjrKg: null,
+        tphEstimateKg: "7200.00",
+        varianceKg: null,
+        variancePct: null,
+        restanKg: "350.00",
+        millWaitMinutes: null,
+        status: "MENUNGGU_TARA",
+      },
+      {
+        ticketNumber: "WB-2026-003",
+        spbNumber: "SPB-003",
+        blockId: b1,
+        truckId: t1,
+        daysBack: 1,
+        brutoKg: "10650.00",
+        taraKg: "3450.00",
+        refaksiPct: "3.00",
+        deductionKg: "216.00",
+        nettoKg: "6984.00",
+        bunchCount: 440,
+        bjrKg: "15.87",
+        tphEstimateKg: "7850.00",
+        varianceKg: "-866.00",
+        variancePct: "-11.03",
+        restanKg: "820.00",
+        millWaitMinutes: 95,
+        status: "PERLU_VERIFIKASI",
+        note: "Selisih taksasi TPH -11,03% melebihi ambang 5%.",
+      },
+      {
+        ticketNumber: "WB-2026-004",
+        spbNumber: "SPB-004",
+        blockId: b3,
+        truckId: t3,
+        daysBack: 2,
+        brutoKg: "11800.00",
+        taraKg: "3980.00",
+        refaksiPct: "2.50",
+        deductionKg: "195.50",
+        nettoKg: "7624.50",
+        bunchCount: 470,
+        bjrKg: "16.22",
+        tphEstimateKg: "7700.00",
+        varianceKg: "-75.50",
+        variancePct: "-0.98",
+        restanKg: "1150.00",
+        millWaitMinutes: 140,
+        status: "PERLU_VERIFIKASI",
+        note: "Deviasi tara truk +380 kg dari tara standar (3600 kg).",
+      },
+      ...Array.from({ length: 6 }, (_, i) => ({
+        ticketNumber: `WB-2026-00${i + 5}`,
+        spbNumber: `SPB-00${i + 5}`,
+        blockId: i % 3 === 0 ? b1 : i % 3 === 1 ? b2 : b3,
+        truckId: i % 3 === 0 ? t1 : i % 3 === 1 ? t2 : t3,
+        daysBack: i + 2,
+        brutoKg: String((10800 + i * 180).toFixed(2)),
+        taraKg: i % 3 === 0 ? "3450.00" : i % 3 === 1 ? "3300.00" : "3600.00",
+        refaksiPct: "2.00",
+        deductionKg: String(((7350 + i * 140) * 0.02).toFixed(2)),
+        nettoKg: String(((7350 + i * 140) * 0.98).toFixed(2)),
+        bunchCount: 460 + i * 8,
+        bjrKg: "15.85",
+        tphEstimateKg: String((7300 + i * 135).toFixed(2)),
+        varianceKg: "-95.00",
+        variancePct: "-1.28",
+        restanKg: i === 4 ? "640.00" : "0.00",
+        millWaitMinutes: 45 + i * 12,
+        status: "TERVERIFIKASI" as WeighTicketStatus,
+      })),
+    ];
+
+    for (const tk of ticketSeeds) {
+      const ticketDate = daysAgo(tk.daysBack, 8);
+      const arrived = tk.millWaitMinutes !== null ? daysAgo(tk.daysBack, 10) : null;
+      const unloaded =
+        arrived && tk.millWaitMinutes !== null
+          ? new Date(arrived.getTime() + tk.millWaitMinutes * 60_000)
+          : null;
+
+      await prisma.weighTicket.upsert({
+        where: { ticketNumber: tk.ticketNumber },
+        update: {},
+        create: {
+          ticketNumber: tk.ticketNumber,
+          spbNumber: tk.spbNumber,
+          blockId: tk.blockId,
+          truckId: tk.truckId,
+          recordedById: recorderId,
+          verifiedById: tk.status === "TERVERIFIKASI" ? supervisorId : null,
+          ticketDate,
+          brutoKg: tk.brutoKg,
+          taraKg: tk.taraKg,
+          refaksiPct: tk.refaksiPct,
+          deductionKg: tk.deductionKg,
+          nettoKg: tk.nettoKg,
+          bunchCount: tk.bunchCount,
+          bjrKg: tk.bjrKg,
+          tphEstimateKg: tk.tphEstimateKg,
+          varianceKg: tk.varianceKg,
+          variancePct: tk.variancePct,
+          restanKg: tk.restanKg,
+          departedAt: daysAgo(tk.daysBack, 9),
+          arrivedMillAt: arrived,
+          unloadedAt: unloaded,
+          millWaitMinutes: tk.millWaitMinutes,
+          status: tk.status,
+          verificationNote: tk.note ?? null,
+          verifiedAt: tk.status === "TERVERIFIKASI" ? daysAgo(tk.daysBack, 15) : null,
+        },
+      });
+    }
+  }
+
+  // 16 HarvestWorkLog rows across 4 recent days
+  const blockIds = [b1, b2, b3].filter((v): v is string => Boolean(v));
+  const harvesterCodes = ["PMN-001", "PMN-002", "PMN-003", "PMN-004"];
+  for (let dayOffset = 1; dayOffset <= 4; dayOffset++) {
+    const workDate = daysAgo(dayOffset, 0);
+    for (let idx = 0; idx < harvesterCodes.length; idx++) {
+      const hId = harvesterMap.get(harvesterCodes[idx]!);
+      const bId = blockIds[idx % blockIds.length];
+      if (!hId || !bId) continue;
+
+      const isAbsent = dayOffset === 2 && idx === 3;
+      const attendance: AttendanceStatus = isAbsent ? "SAKIT" : "HADIR";
+      const harvestedKg = isAbsent ? 0 : 1280 + idx * 140 + dayOffset * 35;
+      const looseFruitKg = isAbsent ? 0 : 28 + idx * 5;
+      const excessBasisKg = Math.max(0, harvestedKg - 1000);
+      const estimatedWageIdr = isAbsent
+        ? 0
+        : 145000 + excessBasisKg * 160 + looseFruitKg * 350;
+
+      await prisma.harvestWorkLog.upsert({
+        where: {
+          workDate_blockId_harvesterId: {
+            workDate,
+            blockId: bId,
+            harvesterId: hId,
+          },
+        },
+        update: {},
+        create: {
+          workDate,
+          blockId: bId,
+          harvesterId: hId,
+          recordedById: recorderId,
+          verifiedById: dayOffset > 1 ? supervisorId : null,
+          attendance,
+          startTime: isAbsent ? null : "07:00",
+          endTime: isAbsent ? null : "15:00",
+          breakMinutes: isAbsent ? 0 : 60,
+          effectiveHours: isAbsent ? "0.00" : "7.00",
+          bunchCount: isAbsent ? 0 : Math.round(harvestedKg / 16),
+          harvestedKg: harvestedKg.toFixed(2),
+          looseFruitKg: looseFruitKg.toFixed(2),
+          basisKg: "1000.00",
+          excessBasisKg: excessBasisKg.toFixed(2),
+          estimatedWageIdr: estimatedWageIdr.toFixed(2),
+          isVerified: dayOffset > 1,
+          notes: isAbsent ? "Surat keterangan klinik kebun" : "Simulasi Demo",
+        },
+      });
+    }
+  }
+}
+
 async function main(): Promise<void> {
   const roleMap = await seedUsers();
   const adminId = roleMap.get("ADMIN");
+  const supervisorId = roleMap.get("SUPERVISOR");
   const recorderId = roleMap.get("PETUGAS_PENCATAT");
 
-  if (!adminId || !recorderId) {
+  if (!adminId || !supervisorId || !recorderId) {
     throw new Error("Required demo roles were not created during seed.");
   }
 
   const blockMap = await seedBlocks();
   await seedProductionAndAnomalies(blockMap, recorderId);
   await seedDefaultOperationalParam(adminId);
+  await seedMasterOpsAndDailyLogs(blockMap, adminId, supervisorId, recorderId);
 
   console.info(
-    `AgroPlan seed complete: ${DEMO_USERS.length} users, ${DEMO_BLOCKS.length} blocks (Simulasi Demo), ${DEMO_PRODUCTIONS.length} production records.`,
+    `AgroPlan seed complete: ${DEMO_USERS.length} users, ${DEMO_BLOCKS.length} blocks (Simulasi Demo), ${DEMO_PRODUCTIONS.length} production records, 6 harvesters, 3 trucks, 10 weigh tickets, 16 work logs.`,
   );
 }
 

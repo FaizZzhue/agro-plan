@@ -87,6 +87,10 @@ Seluruh izin di bawah ini **wajib ditegakkan di server** (Next.js Route Handlers
 | Kelola `OperationalParam` | CRUD | Create / Update / Read | Read | — |
 | Lihat Rencana Pemanen & Armada | Read | Read | Read | — |
 | Dashboard Ringkasan | Eksekutif + Sistem | Eksekutif & Analitik | Operasional & Anomali | Pencatatan & Status Input |
+| Master Operasional (`/master-ops`: Pemanen, Truk, Tarif) | CRUD penuh | Read | Read | — |
+| Jembatan Timbang & SPB (`/weighbridge`) | Read / Verifikasi | Read | Verifikasi Sortasi & Selisih | Input Timbang 1 (Bruto) & Timbang 2 (Tara/SPB) |
+| Log Jam Kerja Pemanen (`/work-logs`) | Read / Verifikasi | Read | Input & Verifikasi | Input Harian Multi-Baris |
+| Rekonsiliasi & Restan (`/reconciliation`) | Pantau & Commit Bulanan | Pantau & Commit Bulanan | Tindak Lanjut Restan | Pantau Restan |
 
 ---
 

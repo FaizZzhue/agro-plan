@@ -24,6 +24,14 @@ erDiagram
 
     ForecastResult ||--o{ ShapContribution : "explained_by"
 
+    User ||--o{ OperationalTariff : "configures_tariff"
+    User ||--o{ WeighTicket : "records_or_verifies_ticket"
+    User ||--o{ HarvestWorkLog : "records_or_verifies_worklog"
+    Block ||--o{ WeighTicket : "ships_tbs"
+    Block ||--o{ HarvestWorkLog : "harvested_by"
+    Truck ||--o{ WeighTicket : "hauls_tbs"
+    Harvester ||--o{ HarvestWorkLog : "logs_daily_work"
+
     User {
         string id PK "cuid"
         string name
@@ -162,6 +170,18 @@ erDiagram
 | `AnomalyStatus` | `OPEN`, `CONFIRMED_VALID`, `REJECTED` | Siklus review anomali (`REJECTED` dikecualikan dari training) |
 | `ModelAlgorithm` | `RANDOM_FOREST`, `XGBOOST` | Algoritma yang dibandingkan dalam pelatihan |
 | `ShapDirection` | `POSITIVE`, `NEGATIVE`, `NEUTRAL` | Arah pengaruh fitur terhadap prediksi TBS |
+| `WeighTicketStatus` | `MENUNGGU_TARA`, `PERLU_VERIFIKASI`, `TERVERIFIKASI`, `DITOLAK` | Siklus dua tahap tiket timbangan (Bruto → Tara/Sortasi → Verifikasi) |
+| `AttendanceStatus` | `HADIR`, `IZIN`, `SAKIT`, `ALPA` | Status absensi harian pemanen pada `HarvestWorkLog` |
+
+---
+
+## 2B. Entitas Operasional Panen Harian & Jembatan Timbang (Ekspansi `feat/weighbridge-worklog`)
+
+- **`Harvester`:** Master tenaga pemanen (`employeeCode` UK, `name`, `afdeling`, `phone?`, `isActive`).
+- **`Truck`:** Master armada angkut (`plateNumber` UK, `driverName`, `capacityTon Decimal(8,2)`, `standardTareKg Decimal(10,2)`, `isActive`).
+- **`OperationalTariff`:** Tarif ilustratif upah/premi & ambang peringatan (`dailyBasisKg`, `baseDailyWageIdr`, `excessBonusPerKgIdr`, `looseFruitBonusPerKgIdr`, `varianceAlertPct`, `tareDeviationAlertKg`, `isActive`, `updatedById` FK).
+- **`WeighTicket`:** Tiket jembatan timbang & SPB (`ticketNumber` UK, `spbNumber?`, `blockId` FK, `truckId` FK, `recordedById` FK, `verifiedById?` FK, `ticketDate`, `brutoKg`, `taraKg?`, `refaksiPct`, `deductionKg?`, `nettoKg?`, `bunchCount`, `bjrKg?`, `tphEstimateKg?`, `varianceKg?`, `variancePct?`, `restanKg`, `departedAt?`, `arrivedMillAt?`, `unloadedAt?`, `millWaitMinutes?`, `status`, `verificationNote?`, `verifiedAt?`, `reconciledAt?`).
+- **`HarvestWorkLog`:** Log kerja & produktivitas harian pemanen (`workDate`, `blockId` FK, `harvesterId` FK, `recordedById` FK, `verifiedById?` FK, `attendance`, `startTime?`, `endTime?`, `breakMinutes`, `effectiveHours`, `bunchCount`, `harvestedKg`, `looseFruitKg`, `basisKg`, `excessBasisKg`, `estimatedWageIdr`, `isVerified`, `notes?`, `@@unique([workDate, blockId, harvesterId])`).
 
 ---
 

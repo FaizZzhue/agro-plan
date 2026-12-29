@@ -1,27 +1,30 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8faf8;
-  --foreground: #142118;
+  --background: #f4f7f6;
+  --foreground: #12231e;
   --card: #ffffff;
-  --card-foreground: #142118;
-  --primary: #1b5e3a;
+  --card-foreground: #12231e;
+  --primary: #14967f;
   --primary-foreground: #ffffff;
-  --secondary: #ebf2ed;
-  --secondary-foreground: #183625;
-  --muted: #eef2ef;
-  --muted-foreground: #526358;
-  --accent: #e3efe6;
-  --accent-foreground: #183625;
-  --destructive: #b42318;
+  --secondary: #e6f6f2;
+  --secondary-foreground: #0f5f51;
+  --muted: #eef3f1;
+  --muted-foreground: #647a73;
+  --accent: #e6f6f2;
+  --accent-foreground: #0f5f51;
+  --destructive: #dc2626;
   --destructive-foreground: #ffffff;
-  --border: #d7e0d9;
-  --input: #c9d5cc;
-  --ring: #1b5e3a;
-  --radius: 0.5rem;
+  --border: #e4ece9;
+  --input: #d2dfda;
+  --ring: #14967f;
+  --radius: 0.75rem;
 }
 
 @theme inline {
+  --font-display: var(--font-display), system-ui, sans-serif;
+  --font-sans: var(--font-public-sans, var(--font-sans)), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -39,13 +42,23 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --radius-sm: calc(var(--radius) - 2px);
-  --radius-md: var(--radius);
-  --radius-lg: calc(var(--radius) + 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+}
+
+.public-editorial {
+  font-family: var(--font-public-sans), system-ui, -apple-system, sans-serif;
+}
+
+.public-editorial h1,
+.public-editorial h2 {
+  font-family: var(--font-display), system-ui, sans-serif;
 }

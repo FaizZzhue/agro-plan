@@ -1,5 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
-import { Mail, MapPin, Sprout } from "lucide-react";
+import { Mail, MapPin } from "lucide-react";
 import { COMPANY_PROFILE, SEGMENTED_CONTACTS } from "@/constants/company";
 import { PUBLIC_NAV_CTA } from "@/constants/navigation";
 
@@ -16,7 +17,7 @@ export function PublicFooter() {
         <div className="grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-[#c5e87d]"><Sprout className="h-5 w-5" aria-hidden="true" /></span>
+              <Image src="/images/agroplan-logo.webp" alt="Logo AgroPlan" width={40} height={40} className="h-10 w-10 shrink-0 object-contain" />
               <div>
                 <p className="font-display text-base font-semibold tracking-tight text-white">{COMPANY_PROFILE.name}</p>
                 <p className="text-xs text-[#a8c8bb]">{COMPANY_PROFILE.tagline}</p>
@@ -53,7 +54,10 @@ export function PublicFooter() {
 
         <div className="mt-6 flex flex-col items-start justify-between gap-2 border-t border-white/10 pt-5 text-xs text-[#a8c8bb] sm:flex-row sm:items-center">
           <p>{COMPANY_PROFILE.copyright}</p>
-          <p>{COMPANY_PROFILE.poweredByLabel}</p>
+          <p className="flex items-center gap-2">
+            <Image src="/images/agroplan-logo.webp" alt="Lambang sistem internal AgroPlan" width={20} height={20} className="h-5 w-5 shrink-0 object-contain" />
+            <span>{COMPANY_PROFILE.poweredByLabel}</span>
+          </p>
         </div>
       </div>
     </footer>

@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, LogOut, Sprout } from "lucide-react";
+import { ChevronLeft, ChevronRight, LogOut } from "lucide-react";
 import { logoutAction } from "@/features/auth/actions";
 import { SidebarNav } from "@/features/dashboard/sidebar-nav";
 import { cn } from "@/lib/utils";
@@ -33,9 +34,7 @@ export function CollapsibleSidebar({ items }: CollapsibleSidebarProps) {
           title="AgroPlan Dashboard"
           className="flex items-center gap-2.5"
         >
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm">
-            <Sprout className="h-5 w-5" aria-hidden="true" />
-          </span>
+          <Image src="/images/agroplan-logo.webp" alt="Logo AgroPlan" width={40} height={40} className="h-10 w-10 shrink-0 object-contain" />
           {expanded ? (
             <span className="text-base font-semibold tracking-tight text-foreground">
               AgroPlan

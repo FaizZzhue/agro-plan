@@ -12,6 +12,10 @@ export const metadata: Metadata = {
   title: "Agro Plan",
   description:
     "Sistem prediksi produksi TBS kelapa sawit, deteksi anomali, penjelasan SHAP non-teknis, dan perencanaan tenaga pemanen serta armada.",
+  icons: {
+    icon: [{ url: "/images/agroplan-icon-192.png", type: "image/png", sizes: "192x192" }],
+    apple: [{ url: "/images/agroplan-apple-icon.png", type: "image/png", sizes: "180x180" }],
+  },
 };
 
 export default function RootLayout({

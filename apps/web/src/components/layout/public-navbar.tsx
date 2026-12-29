@@ -1,9 +1,10 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown, Menu, Sprout, X } from "lucide-react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import { DesktopNavPopover } from "@/components/layout/desktop-nav-popover";
 import { MobileNavDrawer } from "@/components/layout/mobile-nav-drawer";
 import { COMPANY_PROFILE } from "@/constants/company";
@@ -39,7 +40,7 @@ export function PublicNavbar() {
     <header ref={navRef} className={isSolid ? "fixed inset-x-0 top-0 z-50 border-b border-border/80 bg-white/95 text-[#132a1e] backdrop-blur-md transition-colors duration-300" : "fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-transparent text-white transition-colors duration-300"}>
       <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-2.5 hover:opacity-85">
-          <span className={isSolid ? "flex h-8 w-8 items-center justify-center rounded-lg bg-[#132a1e] text-[#c5e87d]" : "flex h-8 w-8 items-center justify-center rounded-lg bg-white/15 text-[#c5e87d] backdrop-blur-sm"}><Sprout className="h-4 w-4" aria-hidden="true" /></span>
+          <Image src="/images/agroplan-logo.webp" alt="Logo AgroPlan — PT Bumi Sawit Mandiri" width={36} height={36} className="h-9 w-9 shrink-0 object-contain" priority />
           <span className="text-sm font-semibold tracking-tight sm:text-base">{COMPANY_PROFILE.name}</span>
         </Link>
 

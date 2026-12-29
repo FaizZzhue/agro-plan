@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Sprout } from "lucide-react";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -17,9 +17,9 @@ export function LoginForm({ showDemoHints }: LoginFormProps) {
   return (
     <Card className="w-full max-w-md">
       <CardHeader>
-        <div className="mb-2 flex items-center gap-2 text-primary">
-          <Sprout className="h-5 w-5" aria-hidden="true" />
-          <span className="text-sm font-semibold">AgroPlan</span>
+        <div className="mb-2 flex items-center gap-2.5 text-primary">
+          <Image src="/images/agroplan-logo.webp" alt="Logo AgroPlan" width={32} height={32} className="h-8 w-8 object-contain" priority />
+          <span className="text-base font-semibold tracking-tight text-foreground">AgroPlan</span>
         </div>
         <CardTitle>Masuk ke Sistem Perencanaan Kebun</CardTitle>
         <CardDescription>Gunakan akun resmi sesuai peran Anda untuk mengakses dashboard.</CardDescription>

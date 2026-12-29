@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { PublicHero } from "@/components/layout/public-hero";
 import { FadeContent } from "@/components/motion/fade-content";
+import { CurvedArcFan } from "@/components/public/cards/CurvedArcFan";
+import { EditorialCreamDeck } from "@/components/public/cards/EditorialCreamDeck";
+import { OverlappingEmeraldTrio } from "@/components/public/cards/OverlappingEmeraldTrio";
 import { LogoPhilosophyInteractive } from "@/components/public/LogoPhilosophyInteractive";
 import { COMPANY_MISSIONS, COMPANY_PROFILE } from "@/constants/company";
-import { DIGITAL_MILESTONES, GOVERNANCE_DIVISIONS } from "@/constants/directories";
-import { CoreValuesRow } from "@/containers/perusahaan/core-values-row";
-import { DigitalTimeline } from "@/containers/perusahaan/digital-timeline";
-import { DivisionGallery } from "@/containers/perusahaan/division-gallery";
+import { ARC_PRINCIPLES, CREAM_MILESTONES, EMERALD_DIVISIONS } from "@/constants/public-cards-stage2";
 
 export const metadata: Metadata = {
   title: { absolute: "Tentang Kami" },
@@ -47,33 +46,11 @@ export default function TentangPage() {
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-[1440px] px-4 pb-12 sm:px-6 lg:px-8 lg:pb-14">
-        <h2 className="font-display text-[clamp(1.7rem,2.8vw,2.4rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-[#132a1e]">Nilai inti perusahaan</h2>
-        <CoreValuesRow />
-      </section>
+      <CurvedArcFan items={ARC_PRINCIPLES} />
 
-      <section className="border-y border-border bg-white py-12 lg:py-14">
-        <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
-          <div className="mb-7 max-w-2xl">
-            <h2 className="font-display text-[clamp(1.7rem,2.8vw,2.4rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-[#132a1e]">Struktur tata kelola empat divisi</h2>
-            <p className="mt-2 text-sm leading-[1.65] text-[#4a6157] sm:text-base">Arahkan kursor atau klik panel divisi untuk melihat cakupan tanggung jawab dan pemisahan wewenang kami.</p>
-          </div>
-          <DivisionGallery divisions={GOVERNANCE_DIVISIONS} />
-        </div>
-      </section>
+      <OverlappingEmeraldTrio divisions={EMERALD_DIVISIONS} />
 
-      <section className="mx-auto w-full max-w-[1440px] px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
-        <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
-          <div className="lg:col-span-5">
-            <h2 className="font-display text-[clamp(1.7rem,2.8vw,2.4rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-[#132a1e]">Transformasi digital internal bersama AgroPlan</h2>
-            <p className="mt-3 text-sm leading-[1.65] text-[#4a6157] sm:text-base">Tahapan peralihan perusahaan dari pencatatan manual terpisah menuju tata kelola berbasis data terpadu.</p>
-            <div className="mt-6">
-              <Link href="/operasional/agroplan" className="inline-flex items-center justify-center rounded-full bg-[#132a1e] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1e4d36]">Lihat Kinerja & AgroPlan</Link>
-            </div>
-          </div>
-          <div className="rounded-3xl bg-white p-7 sm:p-9 lg:col-span-7"><DigitalTimeline milestones={DIGITAL_MILESTONES} /></div>
-        </div>
-      </section>
+      <EditorialCreamDeck milestones={CREAM_MILESTONES} />
 
       <LogoPhilosophyInteractive />
     </div>

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PublicHero } from "@/components/layout/public-hero";
-import { TBS_QUALITY_STANDARDS } from "@/constants/operations";
-import { QualityTable } from "@/containers/operasional/quality-table";
+import { ArchedMagazineGrid } from "@/components/public/cards/ArchedMagazineGrid";
+import { ARCHED_QUALITY_TILES } from "@/constants/public-cards-stage3";
 
 export const metadata: Metadata = {
   title: { absolute: "Standar Mutu TBS" },
@@ -21,14 +21,16 @@ export default function MutuTbsPage() {
         breadcrumbs={[{ label: "Operasional", href: "/operasional" }, { label: "Standar Mutu TBS" }]}
       />
       <section className="mx-auto w-full max-w-[1440px] px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-        <div className="mb-8 max-w-2xl">
-          <h2 className="font-display text-[clamp(1.7rem,2.8vw,2.4rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-[#132a1e]">Matriks parameter mutu operasional</h2>
-          <p className="mt-2 text-sm leading-[1.65] text-[#4a6157] sm:text-base">Setiap parameter diawasi pengawas lapangan dan dicatat dalam sistem internal untuk menjaga konsistensi kualitas kiriman.</p>
+        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div className="max-w-2xl">
+            <h2 className="font-display text-[clamp(1.7rem,2.8vw,2.4rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-[#132a1e]">Matriks parameter mutu operasional</h2>
+            <p className="mt-2 text-sm leading-[1.65] text-[#4a6157] sm:text-base">Saring berdasarkan tahap pengawasan atau klik kartu untuk membuka rincian standar teknis dan dampaknya.</p>
+          </div>
+          <Link href="/operasional/agroplan" className="inline-flex w-fit items-center justify-center rounded-full bg-[#132a1e] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1e4d36]">
+            Lihat Kinerja &amp; AgroPlan
+          </Link>
         </div>
-        <QualityTable items={TBS_QUALITY_STANDARDS} />
-        <div className="mt-8">
-          <Link href="/operasional/agroplan" className="inline-flex items-center justify-center rounded-full bg-[#132a1e] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1e4d36]">Lihat Kinerja & AgroPlan</Link>
-        </div>
+        <ArchedMagazineGrid tiles={ARCHED_QUALITY_TILES} />
       </section>
     </div>
   );

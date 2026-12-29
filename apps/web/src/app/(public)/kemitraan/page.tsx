@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PartnershipForm } from "@/components/forms/partnership-form";
 import { PublicHero } from "@/components/layout/public-hero";
+import { FannedTrioDeck } from "@/components/public/cards/FannedTrioDeck";
 import { COMPANY_PROFILE, SEGMENTED_CONTACTS } from "@/constants/company";
-import { PARTNER_FAQ_ITEMS, PARTNERSHIP_SCHEMES } from "@/constants/informasi";
+import { PARTNER_FAQ_ITEMS } from "@/constants/informasi";
+import { FANNED_TRIO_SCHEMES } from "@/constants/public-cards-stage4";
 import { FaqAccordion } from "@/containers/informasi/faq-accordion";
-import { PartnershipSchemesBento } from "@/containers/informasi/partnership-schemes-bento";
 import { SegmentedContactList } from "@/containers/informasi/segmented-contact-list";
 
 export const metadata: Metadata = {
@@ -24,17 +25,17 @@ export default function KemitraanPage() {
       />
 
       <section className="mx-auto w-full max-w-[1440px] px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
-        <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div className="max-w-2xl">
-            <h2 className="font-display text-[clamp(1.7rem,2.8vw,2.4rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-[#132a1e]">Skema kemitraan B2B & kolaborasi</h2>
-            <p className="mt-2 text-sm leading-[1.65] text-[#4a6157] sm:text-base">Didukung transparansi proyeksi bulanan, pencatatan teraudit, dan komunikasi satu pintu.</p>
+            <h2 className="font-display text-[clamp(1.7rem,2.8vw,2.4rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-[#132a1e]">Skema kemitraan B2B &amp; kolaborasi</h2>
+            <p className="mt-2 text-sm leading-[1.65] text-[#4a6157] sm:text-base">Klik kartu kiri atau kanan untuk membawanya ke tengah dan meninjau syarat serta alur awal kerja sama.</p>
           </div>
           <div className="flex flex-wrap gap-4 text-sm font-semibold text-[#132a1e]">
             <Link href="/kemitraan/dokumen" className="inline-flex items-center hover:text-[#1e4d36]">Pusat Dokumen</Link>
             <Link href="/kemitraan/warta" className="inline-flex items-center hover:text-[#1e4d36]">Warta Lapangan</Link>
           </div>
         </div>
-        <PartnershipSchemesBento schemes={PARTNERSHIP_SCHEMES} />
+        <FannedTrioDeck schemes={FANNED_TRIO_SCHEMES} />
       </section>
 
       <section className="border-y border-border bg-white py-12 lg:py-14">
@@ -49,7 +50,7 @@ export default function KemitraanPage() {
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-[1440px] px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
+      <section id="formulir-kemitraan" className="mx-auto w-full max-w-[1440px] px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
         <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
           <div className="lg:col-span-5">
             <SegmentedContactList contacts={SEGMENTED_CONTACTS} address={COMPANY_PROFILE.regionAddress} officeHours={COMPANY_PROFILE.contact.officeHours} note={COMPANY_PROFILE.contact.note} />
